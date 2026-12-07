@@ -64,16 +64,19 @@ async function main() {
     const files = item.files ?? {};
 
     let imagePath = `${relDir}/${id}.png`;
+    let modelPath;
     let spritesheetPath;
     let spritesheetMetaPath;
 
     for (const [filename, remotePath] of Object.entries(files)) {
-      if (filename.endsWith('.zip') || filename.endsWith('.gif')) continue;
+      if (filename.endsWith('.zip') || filename.endsWith('.gif') || filename.endsWith('.obj')) continue;
       const dest = path.join(absDir, filename);
       await downloadFile(`${BASE_URL}/${remotePath}`, dest);
 
-      if (filename === `${id}.png` || filename === `${id}.svg`) {
+      if (filename === `${id}.png` || filename === `${id}.svg` || (item.meta.type === '3d' && filename === 'thumbnail.png')) {
         imagePath = `${relDir}/${filename}`;
+      } else if (filename === `${id}.glb`) {
+        modelPath = `${relDir}/${filename}`;
       } else if (filename === `${id}.spritesheet.png`) {
         spritesheetPath = `${relDir}/${filename}`;
       } else if (filename === `${id}.spritesheet.json`) {
@@ -85,13 +88,14 @@ async function main() {
       id,
       name: item.meta.name ?? id,
       subcategory: subcat,
-      type: item.meta.type === 'svg' ? 'svg' : '2d',
+      type: item.meta.type === 'svg' ? 'svg' : item.meta.type === '3d' ? '3d' : '2d',
       animated: Boolean(item.meta.animated),
       frameWidth: item.meta.width ?? 64,
       frameHeight: item.meta.height ?? 64,
       frames: item.meta.animated ? (item.meta.frames ?? 1) : 1,
       fps: item.meta.animated ? (item.meta.fps ?? 10) : 0,
       imagePath,
+      ...(modelPath ? { modelPath } : {}),
       ...(spritesheetPath ? { spritesheetPath } : {}),
       ...(spritesheetMetaPath ? { spritesheetMetaPath } : {}),
       sourceRepoPath: reportEntry.file,
