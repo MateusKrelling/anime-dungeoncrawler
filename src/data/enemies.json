@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "enemies": [
+    {
+      "id": "kobold-scout",
+      "name": "Batedor Kobold",
+      "floor": 1,
+      "tier": "common",
+      "maxHp": 165,
+      "atk": 108,
+      "def": 18,
+      "poise": 45,
+      "moveSpeed": 138,
+      "expReward": 38,
+      "colReward": 22,
+      "spriteAssetId": "kobold-scout",
+      "telegraphMs": 550
+    },
+    {
+      "id": "ruin-stalker",
+      "name": "Espreitador das Ruínas",
+      "floor": 1,
+      "tier": "common",
+      "maxHp": 150,
+      "atk": 118,
+      "def": 14,
+      "poise": 35,
+      "moveSpeed": 165,
+      "expReward": 44,
+      "colReward": 26,
+      "spriteAssetId": "ruin-stalker",
+      "telegraphMs": 600
+    }
+  ]
+}
