@@ -1,4 +1,48 @@
 {
   "schemaVersion": 1,
-  "bosses": []
+  "bosses": [
+    {
+      "id": "boss-cobalt-kobold-lord",
+      "name": "Varkul",
+      "title": "O Senhor Kobold de Cobalto",
+      "floor": 1,
+      "totalBars": 3,
+      "spriteAssetId": "boss-cobalt-kobold-lord",
+      "lastAttackBonusItemId": "equip-coat-of-midnight",
+      "phases": [
+        {
+          "phaseIndex": 1,
+          "barColor": "#22c55e",
+          "hpBarValue": 600,
+          "attackPatterns": [
+            "axe-slash",
+            "shield-charge",
+            "defensive-stance"
+          ],
+          "speedMultiplier": 1.0
+        },
+        {
+          "phaseIndex": 2,
+          "barColor": "#eab308",
+          "hpBarValue": 600,
+          "attackPatterns": [
+            "cobalt-shockwave",
+            "nodachi-double-combo"
+          ],
+          "speedMultiplier": 1.18
+        },
+        {
+          "phaseIndex": 3,
+          "barColor": "#ef4444",
+          "hpBarValue": 600,
+          "attackPatterns": [
+            "crimson-leap-slam",
+            "crimson-whirlwind-360",
+            "summon-sentinels"
+          ],
+          "speedMultiplier": 1.35
+        }
+      ]
+    }
+  ]
 }

@@ -1,0 +1,72 @@
+{
+  "id": "npc-crystal-merchant",
+  "name": "Sera — Mercadora de Cristais",
+  "image": "npc-crystal-merchant.spritesheet.png",
+  "size": {
+    "w": 384,
+    "h": 64
+  },
+  "frameSize": {
+    "w": 64,
+    "h": 64
+  },
+  "fps": 8,
+  "totalFrames": 6,
+  "pixelArt": false,
+  "frames": [
+    {
+      "index": 0,
+      "name": "npc-crystal-merchant_000",
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "durationMs": 125
+    },
+    {
+      "index": 1,
+      "name": "npc-crystal-merchant_001",
+      "x": 64,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "durationMs": 125
+    },
+    {
+      "index": 2,
+      "name": "npc-crystal-merchant_002",
+      "x": 128,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "durationMs": 125
+    },
+    {
+      "index": 3,
+      "name": "npc-crystal-merchant_003",
+      "x": 192,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "durationMs": 125
+    },
+    {
+      "index": 4,
+      "name": "npc-crystal-merchant_004",
+      "x": 256,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "durationMs": 125
+    },
+    {
+      "index": 5,
+      "name": "npc-crystal-merchant_005",
+      "x": 320,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "durationMs": 125
+    }
+  ]
+}

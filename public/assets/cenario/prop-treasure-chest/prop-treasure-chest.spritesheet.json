@@ -1,0 +1,54 @@
+{
+  "id": "prop-treasure-chest",
+  "name": "Aincrad Ornate Treasure Chest",
+  "image": "prop-treasure-chest.spritesheet.png",
+  "size": {
+    "w": 192,
+    "h": 48
+  },
+  "frameSize": {
+    "w": 48,
+    "h": 48
+  },
+  "fps": 10,
+  "totalFrames": 4,
+  "pixelArt": false,
+  "frames": [
+    {
+      "index": 0,
+      "name": "prop-treasure-chest_000",
+      "x": 0,
+      "y": 0,
+      "w": 48,
+      "h": 48,
+      "durationMs": 100
+    },
+    {
+      "index": 1,
+      "name": "prop-treasure-chest_001",
+      "x": 48,
+      "y": 0,
+      "w": 48,
+      "h": 48,
+      "durationMs": 100
+    },
+    {
+      "index": 2,
+      "name": "prop-treasure-chest_002",
+      "x": 96,
+      "y": 0,
+      "w": 48,
+      "h": 48,
+      "durationMs": 100
+    },
+    {
+      "index": 3,
+      "name": "prop-treasure-chest_003",
+      "x": 144,
+      "y": 0,
+      "w": 48,
+      "h": 48,
+      "durationMs": 100
+    }
+  ]
+}

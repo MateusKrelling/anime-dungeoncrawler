@@ -1,0 +1,54 @@
+{
+  "id": "prop-iron-gate",
+  "name": "Runic Forged Iron Gate",
+  "image": "prop-iron-gate.spritesheet.png",
+  "size": {
+    "w": 384,
+    "h": 96
+  },
+  "frameSize": {
+    "w": 96,
+    "h": 96
+  },
+  "fps": 10,
+  "totalFrames": 4,
+  "pixelArt": false,
+  "frames": [
+    {
+      "index": 0,
+      "name": "prop-iron-gate_000",
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "durationMs": 100
+    },
+    {
+      "index": 1,
+      "name": "prop-iron-gate_001",
+      "x": 96,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "durationMs": 100
+    },
+    {
+      "index": 2,
+      "name": "prop-iron-gate_002",
+      "x": 192,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "durationMs": 100
+    },
+    {
+      "index": 3,
+      "name": "prop-iron-gate_003",
+      "x": 288,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "durationMs": 100
+    }
+  ]
+}

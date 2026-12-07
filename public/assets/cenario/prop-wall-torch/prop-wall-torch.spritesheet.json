@@ -1,0 +1,72 @@
+{
+  "id": "prop-wall-torch",
+  "name": "Medieval Wall Torch",
+  "image": "prop-wall-torch.spritesheet.png",
+  "size": {
+    "w": 192,
+    "h": 48
+  },
+  "frameSize": {
+    "w": 32,
+    "h": 48
+  },
+  "fps": 12,
+  "totalFrames": 6,
+  "pixelArt": false,
+  "frames": [
+    {
+      "index": 0,
+      "name": "prop-wall-torch_000",
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 48,
+      "durationMs": 83
+    },
+    {
+      "index": 1,
+      "name": "prop-wall-torch_001",
+      "x": 32,
+      "y": 0,
+      "w": 32,
+      "h": 48,
+      "durationMs": 83
+    },
+    {
+      "index": 2,
+      "name": "prop-wall-torch_002",
+      "x": 64,
+      "y": 0,
+      "w": 32,
+      "h": 48,
+      "durationMs": 83
+    },
+    {
+      "index": 3,
+      "name": "prop-wall-torch_003",
+      "x": 96,
+      "y": 0,
+      "w": 32,
+      "h": 48,
+      "durationMs": 83
+    },
+    {
+      "index": 4,
+      "name": "prop-wall-torch_004",
+      "x": 128,
+      "y": 0,
+      "w": 32,
+      "h": 48,
+      "durationMs": 83
+    },
+    {
+      "index": 5,
+      "name": "prop-wall-torch_005",
+      "x": 160,
+      "y": 0,
+      "w": 32,
+      "h": 48,
+      "durationMs": 83
+    }
+  ]
+}

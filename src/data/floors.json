@@ -1,4 +1,267 @@
 {
   "schemaVersion": 1,
-  "floors": []
+  "floors": [
+    {
+      "floorNumber": 1,
+      "name": "Pradaria de Pedra & Catacumbas de Valbanna",
+      "theme": "stone_prairie_catacombs",
+      "safeTownZoneId": "zone-valbanna-town",
+      "bossId": "boss-cobalt-kobold-lord",
+      "bossZoneId": "zone-throne-antechamber",
+      "zones": [
+        {
+          "id": "zone-valbanna-town",
+          "name": "Vila de Valbanna",
+          "type": "safe_town",
+          "bounds": {
+            "x": 64,
+            "y": 1280,
+            "width": 960,
+            "height": 1056
+          },
+          "enemySpawns": [],
+          "traps": []
+        },
+        {
+          "id": "zone-outer-wall",
+          "name": "Corredores da Muralha Exterior",
+          "type": "corridor",
+          "bounds": {
+            "x": 64,
+            "y": 192,
+            "width": 960,
+            "height": 1024
+          },
+          "enemySpawns": [
+            { "enemyId": "kobold-scout", "x": 360, "y": 860 },
+            { "enemyId": "kobold-scout", "x": 680, "y": 640 },
+            { "enemyId": "kobold-scout", "x": 860, "y": 380 }
+          ],
+          "traps": [
+            {
+              "id": "trap-outer-spikes-1",
+              "type": "retractable_spikes",
+              "x": 512,
+              "y": 1024,
+              "damage": 75,
+              "cooldownMs": 3600,
+              "detectableRange": 180
+            },
+            {
+              "id": "trap-outer-spikes-2",
+              "type": "retractable_spikes",
+              "x": 832,
+              "y": 640,
+              "damage": 75,
+              "cooldownMs": 3600,
+              "detectableRange": 180
+            }
+          ]
+        },
+        {
+          "id": "zone-ambush-gallery",
+          "name": "Galeria das Emboscadas",
+          "type": "ambush",
+          "bounds": {
+            "x": 1088,
+            "y": 384,
+            "width": 1024,
+            "height": 1280
+          },
+          "enemySpawns": [
+            { "enemyId": "kobold-sentinel", "x": 1440, "y": 680 },
+            { "enemyId": "ruin-stalker", "x": 1760, "y": 620 },
+            { "enemyId": "kobold-scout", "x": 1560, "y": 1080 },
+            { "enemyId": "kobold-sentinel", "x": 1860, "y": 1260 },
+            { "enemyId": "ruin-stalker", "x": 1340, "y": 1380 }
+          ],
+          "traps": [
+            {
+              "id": "trap-gallery-spikes-1",
+              "type": "retractable_spikes",
+              "x": 1312,
+              "y": 640,
+              "damage": 75,
+              "cooldownMs": 3400,
+              "detectableRange": 180
+            },
+            {
+              "id": "trap-gallery-spikes-2",
+              "type": "retractable_spikes",
+              "x": 1600,
+              "y": 896,
+              "damage": 75,
+              "cooldownMs": 3400,
+              "detectableRange": 180
+            },
+            {
+              "id": "trap-gallery-dart-1",
+              "type": "dart_pressure_plate",
+              "x": 1888,
+              "y": 896,
+              "damage": 65,
+              "cooldownMs": 3800,
+              "detectableRange": 190
+            },
+            {
+              "id": "trap-gallery-spikes-3",
+              "type": "retractable_spikes",
+              "x": 1472,
+              "y": 1440,
+              "damage": 75,
+              "cooldownMs": 3400,
+              "detectableRange": 180
+            }
+          ]
+        },
+        {
+          "id": "zone-secret-01",
+          "name": "Sala Secreta — Câmara do Baú Selado",
+          "type": "secret_room",
+          "isSecret": true,
+          "bounds": {
+            "x": 1344,
+            "y": 64,
+            "width": 512,
+            "height": 256
+          },
+          "enemySpawns": [],
+          "traps": []
+        },
+        {
+          "id": "zone-rusted-crypt",
+          "name": "Cripta das Lâminas Enferrujadas",
+          "type": "crypt",
+          "bounds": {
+            "x": 2176,
+            "y": 384,
+            "width": 960,
+            "height": 1280
+          },
+          "enemySpawns": [
+            { "enemyId": "kobold-sentinel", "x": 2440, "y": 720 },
+            { "enemyId": "ruin-stalker", "x": 2860, "y": 660 },
+            { "enemyId": "kobold-executioner", "x": 2688, "y": 1120 },
+            { "enemyId": "ruin-stalker", "x": 2920, "y": 1440 }
+          ],
+          "traps": [
+            {
+              "id": "trap-crypt-spikes-1",
+              "type": "retractable_spikes",
+              "x": 2400,
+              "y": 960,
+              "damage": 80,
+              "cooldownMs": 3200,
+              "detectableRange": 180
+            },
+            {
+              "id": "trap-crypt-spikes-2",
+              "type": "retractable_spikes",
+              "x": 2688,
+              "y": 1480,
+              "damage": 80,
+              "cooldownMs": 3200,
+              "detectableRange": 180
+            }
+          ]
+        },
+        {
+          "id": "zone-secret-02",
+          "name": "Sala Secreta — Santuário da Lâmina",
+          "type": "secret_room",
+          "isSecret": true,
+          "bounds": {
+            "x": 2432,
+            "y": 64,
+            "width": 512,
+            "height": 256
+          },
+          "enemySpawns": [],
+          "traps": []
+        },
+        {
+          "id": "zone-throne-antechamber",
+          "name": "Antecâmara do Trono",
+          "type": "boss_chamber",
+          "bounds": {
+            "x": 1088,
+            "y": 1728,
+            "width": 2048,
+            "height": 608
+          },
+          "enemySpawns": [
+            { "enemyId": "kobold-sentinel", "x": 2048, "y": 2048 },
+            { "enemyId": "ruin-stalker", "x": 1680, "y": 1960 }
+          ],
+          "traps": [
+            {
+              "id": "trap-antechamber-spikes-1",
+              "type": "retractable_spikes",
+              "x": 2280,
+              "y": 2048,
+              "damage": 80,
+              "cooldownMs": 3400,
+              "detectableRange": 180
+            }
+          ]
+        }
+      ],
+      "shortcuts": [
+        {
+          "id": "shortcut-gallery-to-town",
+          "fromZoneId": "zone-ambush-gallery",
+          "toZoneId": "zone-valbanna-town",
+          "leverPosition": { "x": 1176, "y": 1504 },
+          "gatePosition": { "x": 1056, "y": 1504 },
+          "initiallyLocked": true
+        },
+        {
+          "id": "shortcut-antechamber-to-town",
+          "fromZoneId": "zone-throne-antechamber",
+          "toZoneId": "zone-valbanna-town",
+          "leverPosition": { "x": 1176, "y": 2048 },
+          "gatePosition": { "x": 1056, "y": 2048 },
+          "initiallyLocked": true
+        }
+      ],
+      "loreTriggers": [
+        {
+          "id": "lore-diary-01",
+          "title": "Diário #1 — Entrada da Muralha",
+          "author": "Explorador Caído (Dia 4)",
+          "zoneId": "zone-outer-wall",
+          "x": 256,
+          "y": 1056,
+          "body": "Dia 4. A praça ainda está em pânico, mas quem fica parado morre de medo ou sem Col. Descobri que os Kobolds sempre levantam o ombro direito antes de investir. Se você aparar no instante certo, o som do aço parece congelar o tempo."
+        },
+        {
+          "id": "lore-diary-02",
+          "title": "Diário #2 — Galeria das Emboscadas",
+          "author": "Explorador Caído (Dia 9)",
+          "zoneId": "zone-ambush-gallery",
+          "x": 1600,
+          "y": 544,
+          "body": "Dia 9. O portão fechou atrás do meu grupo e nossos Cristais de Teleporte ficaram cinzentos. Não funcionam em salas seladas! Um de nós notou uma rachadura na parede norte... espero que quem ler isso encontre o que deixamos lá."
+        },
+        {
+          "id": "lore-diary-03",
+          "title": "Diário #3 — Cripta Enferrujada",
+          "author": "Explorador Caído (Dia 14)",
+          "zoneId": "zone-rusted-crypt",
+          "x": 2320,
+          "y": 1248,
+          "body": "Dia 14. Os Espreitadores não dão chance para quem gasta toda a Stamina esquivando sem pensar. Guarde fôlego para bloquear ou aparar. Encontrei a alavanca na Galeria que abre o portão de volta à Vila — finalmente uma rota segura."
+        },
+        {
+          "id": "lore-diary-04",
+          "title": "Diário #4 — Antecâmara do Trono",
+          "author": "Explorador Caído (Dia 19)",
+          "zoneId": "zone-throne-antechamber",
+          "x": 2560,
+          "y": 2048,
+          "body": "Dia 19. Vimos o Senhor Kobold de Cobalto. Três barras de HP empilhadas. Derrubamos a primeira achando que a luta estava ganha... então ele jogou o escudo fora e puxou uma lâmina curva que rasgou nossa formação inteira. Não tente bloquear o brilho carmesim."
+        }
+      ]
+    }
+  ]
 }

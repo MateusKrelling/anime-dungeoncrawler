@@ -50,114 +50,126 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.add
-      .text(width / 2, 140, 'TORRE DAS CEM LÂMINAS  •  FASE 2: ÁRVORE DE HABILIDADES & COMBATE LETAL', {
+      .text(width / 2, 140, 'TORRE DAS CEM LÂMINAS  •  ANDAR 1: PRADARIA DE PEDRA & CATACUMBAS DE VALBANNA', {
         fontFamily: 'Segoe UI, system-ui, sans-serif',
         fontSize: '14px',
         color: '#7dd3fc',
-        letterSpacing: 2.5,
+        letterSpacing: 2.2,
       })
       .setOrigin(0.5);
 
     // Exibe o protagonista validado no criador-assets-jogos
     if (this.textures.exists('hero-swordsman-idle')) {
-      const hero = this.add.sprite(width / 2, height / 2 - 42, 'hero-swordsman-idle');
-      hero.setScale(3.0);
+      const hero = this.add.sprite(width / 2, height / 2 - 58, 'hero-swordsman-idle');
+      hero.setScale(2.8);
       if (this.anims.exists('hero-swordsman-idle:loop')) {
         hero.play('hero-swordsman-idle:loop');
       }
     }
 
-    // Botão principal holográfico para iniciar o Combate
-    const btnY = height - 210;
-    const btnWidth = 430;
-    const btnHeight = 54;
-    const btnContainer = this.add.container(width / 2, btnY);
-
-    const btnBg = this.add
-      .rectangle(0, 0, btnWidth, btnHeight, 0x0ea5e9, 0.22)
-      .setStrokeStyle(2, 0x38bdf8, 0.95);
-    const btnAccentLeft = this.add.rectangle(-btnWidth / 2 + 4, 0, 6, btnHeight - 8, 0x22d3ee, 1);
-    const btnLabel = this.add
-      .text(0, 0, 'INICIAR COMBATE — ARENA (ENTER)', {
-        fontFamily: 'Segoe UI, system-ui, sans-serif',
-        fontSize: '17px',
-        fontStyle: 'bold',
-        color: '#f8fafc',
-        letterSpacing: 1.5,
-      })
-      .setOrigin(0.5);
-
-    btnContainer.add([btnBg, btnAccentLeft, btnLabel]);
-    btnContainer.setSize(btnWidth, btnHeight);
-    btnContainer.setInteractive({ useHandCursor: true });
-
-    const startCombat = (): void => {
+    const startDungeon = (): void => {
+      if (skillTreeOverlay.isOpen()) return;
+      this.scene.start('DungeonScene');
+    };
+    const startBoss = (): void => {
+      if (skillTreeOverlay.isOpen()) return;
+      this.scene.start('BossScene');
+    };
+    const startArena = (): void => {
       if (skillTreeOverlay.isOpen()) return;
       this.scene.start('CombatScene');
     };
-
-    btnContainer.on('pointerover', () => {
-      btnBg.setFillStyle(0x38bdf8, 0.38);
-      btnBg.setStrokeStyle(2.5, 0x7dd3fc, 1);
-      btnContainer.setScale(1.03);
-    });
-    btnContainer.on('pointerout', () => {
-      btnBg.setFillStyle(0x0ea5e9, 0.22);
-      btnBg.setStrokeStyle(2, 0x38bdf8, 0.95);
-      btnContainer.setScale(1);
-    });
-    btnContainer.on('pointerdown', startCombat);
-
-    // Botão secundário: ÁRVORE DE HABILIDADES [T]
-    const treeBtnY = height - 142;
-    const treeBtnWidth = 430;
-    const treeBtnHeight = 46;
-    const treeBtnContainer = this.add.container(width / 2, treeBtnY);
-
-    const treeBtnBg = this.add
-      .rectangle(0, 0, treeBtnWidth, treeBtnHeight, 0x1e293b, 0.72)
-      .setStrokeStyle(2, 0xfacc15, 0.85);
-    const treeAccentLeft = this.add.rectangle(-treeBtnWidth / 2 + 4, 0, 6, treeBtnHeight - 8, 0xfacc15, 1);
-
-    const formatTreeLabel = (pts: number): string =>
-      pts > 0 ? `ÁRVORE DE HABILIDADES [T]  •  +${pts} PTS` : 'ÁRVORE DE HABILIDADES [T]';
-
-    const treeBtnLabel = this.add
-      .text(0, 0, formatTreeLabel(playerBuildStore.getState().availablePoints), {
-        fontFamily: 'Segoe UI, system-ui, sans-serif',
-        fontSize: '15px',
-        fontStyle: 'bold',
-        color: '#fef08a',
-        letterSpacing: 1.4,
-      })
-      .setOrigin(0.5);
-
-    treeBtnContainer.add([treeBtnBg, treeAccentLeft, treeBtnLabel]);
-    treeBtnContainer.setSize(treeBtnWidth, treeBtnHeight);
-    treeBtnContainer.setInteractive({ useHandCursor: true });
-
     const toggleSkillTree = (): void => {
       eventBus.emit('ui:toggle-skill-tree', {});
     };
 
-    treeBtnContainer.on('pointerover', () => {
-      treeBtnBg.setFillStyle(0xfacc15, 0.24);
-      treeBtnBg.setStrokeStyle(2.5, 0xfef08a, 1);
-      treeBtnContainer.setScale(1.02);
-    });
-    treeBtnContainer.on('pointerout', () => {
-      treeBtnBg.setFillStyle(0x1e293b, 0.72);
-      treeBtnBg.setStrokeStyle(2, 0xfacc15, 0.85);
-      treeBtnContainer.setScale(1);
-    });
-    treeBtnContainer.on('pointerdown', toggleSkillTree);
+    const makeButton = (
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      label: string,
+      opts: { fill: number; fillAlpha: number; stroke: number; accent: number; textColor: string; fontSize?: string },
+      onClick: () => void
+    ): Phaser.GameObjects.Text => {
+      const container = this.add.container(x, y);
+      const rect = this.add.rectangle(0, 0, w, h, opts.fill, opts.fillAlpha).setStrokeStyle(2, opts.stroke, 0.92);
+      const accent = this.add.rectangle(-w / 2 + 4, 0, 6, h - 8, opts.accent, 1);
+      const text = this.add
+        .text(0, 0, label, {
+          fontFamily: 'Segoe UI, system-ui, sans-serif',
+          fontSize: opts.fontSize ?? '15px',
+          fontStyle: 'bold',
+          color: opts.textColor,
+          letterSpacing: 1.3,
+        })
+        .setOrigin(0.5);
+      container.add([rect, accent, text]);
+      container.setSize(w, h);
+      container.setInteractive({ useHandCursor: true });
+      container.on('pointerover', () => {
+        rect.setFillStyle(opts.stroke, 0.34);
+        container.setScale(1.02);
+      });
+      container.on('pointerout', () => {
+        rect.setFillStyle(opts.fill, opts.fillAlpha);
+        container.setScale(1);
+      });
+      container.on('pointerdown', onClick);
+      return text;
+    };
+
+    // Botão principal: Andar 1 Completo (Vila de Valbanna + Catacumbas + Chefe)
+    makeButton(
+      width / 2,
+      height - 234,
+      480,
+      54,
+      'EXPLORAR ANDAR 1 — VALBANNA (ENTER)',
+      { fill: 0x0ea5e9, fillAlpha: 0.24, stroke: 0x38bdf8, accent: 0x22d3ee, textColor: '#f8fafc', fontSize: '17px' },
+      startDungeon
+    );
+
+    // Linha intermediária: Câmara do Chefe (Varkul) e Arena de Treino
+    makeButton(
+      width / 2 - 122,
+      height - 170,
+      234,
+      44,
+      'CHEFE: VARKUL',
+      { fill: 0x7f1d1d, fillAlpha: 0.45, stroke: 0xef4444, accent: 0xf87171, textColor: '#fecaca', fontSize: '14px' },
+      startBoss
+    );
+    makeButton(
+      width / 2 + 122,
+      height - 170,
+      234,
+      44,
+      'ARENA DE TREINO',
+      { fill: 0x1e293b, fillAlpha: 0.72, stroke: 0x64748b, accent: 0x94a3b8, textColor: '#e2e8f0', fontSize: '14px' },
+      startArena
+    );
+
+    // Botão inferior: Árvore de Habilidades [T]
+    const formatTreeLabel = (pts: number): string =>
+      pts > 0 ? `ÁRVORE DE HABILIDADES [T]  •  +${pts} PTS` : 'ÁRVORE DE HABILIDADES [T]';
+
+    const treeBtnLabel = makeButton(
+      width / 2,
+      height - 114,
+      480,
+      44,
+      formatTreeLabel(playerBuildStore.getState().availablePoints),
+      { fill: 0x1e293b, fillAlpha: 0.72, stroke: 0xfacc15, accent: 0xfacc15, textColor: '#fef08a', fontSize: '15px' },
+      toggleSkillTree
+    );
 
     this.unsubBuild = eventBus.on('build:changed', ({ state }) => {
       treeBtnLabel.setText(formatTreeLabel(state.availablePoints));
     });
 
     const onEnterKey = (): void => {
-      startCombat();
+      startDungeon();
     };
     const onTKey = (): void => {
       if (!skillTreeOverlay.isOpen()) {
@@ -181,11 +193,11 @@ export class TitleScene extends Phaser.Scene {
     this.add
       .text(
         width / 2,
-        height - 62,
-        `Assets offline: ${loadedCount}  |  Controles: WASD • Click/J • K • Q/E/R/F • Space • RightClick/L • T (Árvore)`,
+        height - 54,
+        `Assets offline: ${loadedCount}  |  WASD Mover • Click/J Leve • K Pesado • Q/E/R/F Skills • Space Esquiva • RightClick/L Parry • F Interagir • T Árvore`,
         {
           fontFamily: 'monospace',
-          fontSize: '13px',
+          fontSize: '12px',
           color: '#34d399',
         }
       )

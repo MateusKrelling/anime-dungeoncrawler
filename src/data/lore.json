@@ -1,4 +1,102 @@
 {
   "schemaVersion": 1,
-  "entries": []
+  "entries": [
+    {
+      "id": "npc-blacksmith",
+      "kind": "npc",
+      "name": "Garrick",
+      "title": "Ferreiro de Ferroluz",
+      "zoneId": "zone-valbanna-town",
+      "lines": [
+        "Se a sua lâmina quebrar no meio de uma emboscada, não é só o aço que morre aqui dentro. Traga minério e Col — eu garanto que seu fio corte até a carapaça de um Kobold.",
+        "Dica de forjador: Sentinelas Kobold mantêm o escudo erguido contra cortes leves. Quebre a postura deles com um Ataque Pesado [K] ou apare o golpe âmbar para expor a guarda."
+      ],
+      "footer": "SERVIÇO: Forja & Refino de Ferroluz (Vila de Valbanna)"
+    },
+    {
+      "id": "npc-crystal-merchant",
+      "kind": "npc",
+      "name": "Sera",
+      "title": "Mercadora de Cristais",
+      "zoneId": "zone-valbanna-town",
+      "lines": [
+        "Um Cristal de Teleporte custa 150 Col. Sua vida não tem preço de reposição. Nunca cruze a Muralha Exterior sem conhecer a rota de volta à Praça da Fonte.",
+        "Se você encontrar alavancas de ferro nas catacumbas, puxe-as imediatamente. Os portões de atalho ligam a Galeria e a Antecâmara diretamente à Vila de Valbanna."
+      ],
+      "footer": "SERVIÇO: Suprimentos & Cristais Táticos (Vila de Valbanna)"
+    },
+    {
+      "id": "npc-vanguard-scout",
+      "kind": "npc",
+      "name": "Kaelen",
+      "title": "Batedor da Vanguard",
+      "zoneId": "zone-valbanna-town",
+      "lines": [
+        "Ouvimos boatos sobre o Chefe no fundo das catacumbas — Varkul, o Senhor Kobold de Cobalto. Dizem que ele luta com machado e escudo, mas cuidado... quando a primeira barra de vida quebra, o padrão dele muda completamente.",
+        "Fique de olho no brilho carmesim: ataques vermelhos atravessam bloqueios. Use Esquiva [Space] ou reposicionamento, e destrave o atalho da Antecâmara antes de cruzar o Portão Duplo de Cobalto."
+      ],
+      "footer": "FACÇÃO: A Vanguard • Linha de Frente do Andar 1"
+    },
+    {
+      "id": "prop-rumor-board",
+      "kind": "rumor_board",
+      "name": "Quadro de Rumores de Valbanna",
+      "title": "Avisos da Linha de Frente — Andar 1",
+      "zoneId": "zone-valbanna-town",
+      "lines": [
+        "• PAREDES RACHADAS: Batedores relataram rachaduras suspeitas nas paredes norte da Galeria das Emboscadas e da Cripta Enferrujada. Um bom golpe de espada derruba o entulho — dizem haver baús com Pontos de Habilidade e Col atrás delas.",
+        "• CARRASCO DE FERRO [ELITE]: Um Kobold colossal com machado de duas mãos patrulha a Cripta das Lâminas Enferrujadas. Seus golpes carmesins são fatais para novatos.",
+        "• SENTIDO DE ARMADILHAS: Desbloquear 'Sentido de Armadilhas' na Árvore [T] amplia o aviso âmbar dos espinhos retráteis e destaca segredos próximos."
+      ],
+      "footer": "ATUALIZADO PELA VANGUARD • ANDAR 1 (PRADARIA DE PEDRA)"
+    },
+    {
+      "id": "lore-diary-01",
+      "kind": "diary",
+      "name": "Diário #1 — Entrada da Muralha",
+      "title": "Explorador Caído • Dia 4",
+      "zoneId": "zone-outer-wall",
+      "lines": [
+        "Dia 4. A praça ainda está em pânico, mas quem fica parado morre de medo ou sem Col.",
+        "Descobri que os Kobolds sempre levantam o ombro direito antes de investir. Se você aparar no instante certo, o som do aço parece congelar o tempo."
+      ],
+      "footer": "REGISTRO DE LORE DESCOBERTO • CORREDORES DA MURALHA EXTERIOR"
+    },
+    {
+      "id": "lore-diary-02",
+      "kind": "diary",
+      "name": "Diário #2 — Galeria das Emboscadas",
+      "title": "Explorador Caído • Dia 9",
+      "zoneId": "zone-ambush-gallery",
+      "lines": [
+        "Dia 9. O portão fechou atrás do meu grupo e nossos Cristais de Teleporte ficaram cinzentos. Não funcionam em salas seladas!",
+        "Um de nós notou uma rachadura na parede norte... espero que quem ler isso encontre o que deixamos lá."
+      ],
+      "footer": "REGISTRO DE LORE DESCOBERTO • GALERIA DAS EMBOSCADAS"
+    },
+    {
+      "id": "lore-diary-03",
+      "kind": "diary",
+      "name": "Diário #3 — Cripta Enferrujada",
+      "title": "Explorador Caído • Dia 14",
+      "zoneId": "zone-rusted-crypt",
+      "lines": [
+        "Dia 14. Os Espreitadores não dão chance para quem gasta toda a Stamina esquivando sem pensar. Guarde fôlego para bloquear ou aparar.",
+        "Encontrei a alavanca na Galeria que abre o portão de volta à Vila — finalmente uma rota segura."
+      ],
+      "footer": "REGISTRO DE LORE DESCOBERTO • CRIPTA DAS LÂMINAS ENFERRUJADAS"
+    },
+    {
+      "id": "lore-diary-04",
+      "kind": "diary",
+      "name": "Diário #4 — Antecâmara do Trono",
+      "title": "Explorador Caído • Dia 19",
+      "zoneId": "zone-throne-antechamber",
+      "lines": [
+        "Dia 19. Vimos o Senhor Kobold de Cobalto. Três barras de HP empilhadas. Derrubamos a primeira achando que a luta estava ganha... então ele jogou o escudo fora e puxou uma lâmina curva que rasgou nossa formação inteira.",
+        "Não tente bloquear o brilho carmesim."
+      ],
+      "footer": "REGISTRO DE LORE DESCOBERTO • ANTECÂMARA DO TRONO"
+    }
+  ]
 }

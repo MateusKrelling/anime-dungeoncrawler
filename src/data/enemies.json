@@ -30,6 +30,36 @@
       "colReward": 26,
       "spriteAssetId": "ruin-stalker",
       "telegraphMs": 600
+    },
+    {
+      "id": "kobold-sentinel",
+      "name": "Sentinela Kobold",
+      "floor": 1,
+      "tier": "common",
+      "maxHp": 210,
+      "atk": 112,
+      "def": 32,
+      "poise": 70,
+      "moveSpeed": 125,
+      "expReward": 54,
+      "colReward": 30,
+      "spriteAssetId": "kobold-sentinel",
+      "telegraphMs": 600
+    },
+    {
+      "id": "kobold-executioner",
+      "name": "Carrasco Kobold de Ferro",
+      "floor": 1,
+      "tier": "elite",
+      "maxHp": 460,
+      "atk": 145,
+      "def": 38,
+      "poise": 120,
+      "moveSpeed": 110,
+      "expReward": 180,
+      "colReward": 120,
+      "spriteAssetId": "kobold-executioner",
+      "telegraphMs": 720
     }
   ]
 }
