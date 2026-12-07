@@ -3,6 +3,7 @@ import enemiesJson from '@/data/enemies.json';
 import type { DerivedStats } from '@/types/combat';
 import type { EnemyDefinition } from '@/types/entities';
 import {
+  BLOCK_DAMAGE_MULTIPLIER,
   DEFAULT_PLAYER_ATTRIBUTES,
   DODGE_COOLDOWN_MS,
   DODGE_DISTANCE_PX,
@@ -10,6 +11,7 @@ import {
   DODGE_IFRAME_START_MS,
   DODGE_IFRAMES_MS,
   EXPOSED_DURATION_MS,
+  EXPOSED_MULTIPLIER,
   GUARD_BREAK_DURATION_MS,
   HITSTOP_CRIT_MS,
   HITSTOP_KILL_MS,
@@ -33,7 +35,10 @@ import {
   computeStaminaRegenPerSec,
 } from '@/game/systems/CombatFormulas';
 import { eventBus, type SkillSlotHudState } from '@/game/events/EventBus';
+import { playerBuildStore } from '@/game/systems/PlayerBuildStore';
+import type { AggregatedSkillBonuses } from '@/game/systems/SkillTreeEngine';
 import { CombatHud } from '@/game/ui/CombatHud';
+import { skillTreeOverlay } from '@/game/ui/SkillTreeOverlay';
 
 interface EnemiesDataFile {
   schemaVersion: number;
@@ -68,6 +73,9 @@ interface ActivePlayerAttack {
   spGainOnHit: number;
   hitEnemyIds: Set<number>;
   isAoeBurst?: boolean;
+  extraArmorPen?: number;
+  extraCritRate?: number;
+  extraDamageBonus?: number;
 }
 
 type EnemyAiState =
@@ -101,6 +109,9 @@ interface EnemyEntity {
   exposedTimerMs: number;
   staggerTimerMs: number;
   timeSinceHitMs: number;
+  bleedStacks: number;
+  bleedDurationMs: number;
+  bleedTickAccMs: number;
   telegraphGfx: Phaser.GameObjects.Graphics;
   telegraphSprite?: Phaser.GameObjects.Sprite;
   barGfx: Phaser.GameObjects.Graphics;
@@ -108,8 +119,8 @@ interface EnemyEntity {
 }
 
 interface SwordSkillConfig {
-  id: 'skill-slant' | 'skill-sonic-leap';
-  key: 'Q' | 'E';
+  id: string;
+  key: string;
   name: string;
   spCost: number;
   cooldownMs: number;
@@ -124,14 +135,15 @@ interface SwordSkillConfig {
   arcHalfRad: number;
   dashSpeed: number;
   isAoeBurst: boolean;
+  extraArmorPen?: number;
+  extraCritRate?: number;
 }
 
-const SWORD_SKILLS: readonly SwordSkillConfig[] = [
+const SWORD_SKILL_CATALOG: readonly Omit<SwordSkillConfig, 'key'>[] = [
   {
     id: 'skill-slant',
-    key: 'Q',
     name: 'Slant',
-    spCost: 18,
+    spCost: 16,
     cooldownMs: 4000,
     auraHex: '#38bdf8',
     auraNum: 0x38bdf8,
@@ -139,7 +151,7 @@ const SWORD_SKILLS: readonly SwordSkillConfig[] = [
     poiseDamage: 42,
     startupMs: 120,
     activeMs: 110,
-    postMotionLockMs: 280,
+    postMotionLockMs: 260,
     range: 108,
     arcHalfRad: Phaser.Math.DegToRad(70),
     dashSpeed: 280,
@@ -147,23 +159,162 @@ const SWORD_SKILLS: readonly SwordSkillConfig[] = [
   },
   {
     id: 'skill-sonic-leap',
-    key: 'E',
     name: 'Sonic Leap',
-    spCost: 28,
+    spCost: 26,
     cooldownMs: 7000,
     auraHex: '#facc15',
     auraNum: 0xfacc15,
-    motionValue: 2.4,
-    poiseDamage: 68,
-    startupMs: 150,
-    activeMs: 220,
-    postMotionLockMs: 380,
+    motionValue: 2.35,
+    poiseDamage: 65,
+    startupMs: 145,
+    activeMs: 210,
+    postMotionLockMs: 320,
     range: 118,
     arcHalfRad: Math.PI,
     dashSpeed: 760,
     isAoeBurst: true,
   },
+  {
+    id: 'skill-vorpal-strike',
+    name: 'Vorpal Strike',
+    spCost: 32,
+    cooldownMs: 9000,
+    auraHex: '#ef4444',
+    auraNum: 0xef4444,
+    motionValue: 2.9,
+    poiseDamage: 85,
+    startupMs: 160,
+    activeMs: 170,
+    postMotionLockMs: 420,
+    range: 165,
+    arcHalfRad: Phaser.Math.DegToRad(52),
+    dashSpeed: 880,
+    isAoeBurst: false,
+    extraArmorPen: 0.3,
+  },
+  {
+    id: 'skill-starburst-tempest',
+    name: 'Starburst Tempest',
+    spCost: 65,
+    cooldownMs: 22000,
+    auraHex: '#22d3ee',
+    auraNum: 0x22d3ee,
+    motionValue: 5.4,
+    poiseDamage: 120,
+    startupMs: 150,
+    activeMs: 260,
+    postMotionLockMs: 450,
+    range: 140,
+    arcHalfRad: Math.PI,
+    dashSpeed: 640,
+    isAoeBurst: true,
+  },
+  {
+    id: 'skill-horizontal-square',
+    name: 'Horizontal Sq.',
+    spCost: 28,
+    cooldownMs: 8000,
+    auraHex: '#facc15',
+    auraNum: 0xfacc15,
+    motionValue: 2.88,
+    poiseDamage: 60,
+    startupMs: 130,
+    activeMs: 160,
+    postMotionLockMs: 340,
+    range: 116,
+    arcHalfRad: Phaser.Math.DegToRad(95),
+    dashSpeed: 320,
+    isAoeBurst: false,
+  },
+  {
+    id: 'skill-whirlwind-arc',
+    name: 'Arco Ciclone',
+    spCost: 26,
+    cooldownMs: 7500,
+    auraHex: '#facc15',
+    auraNum: 0xfacc15,
+    motionValue: 2.1,
+    poiseDamage: 55,
+    startupMs: 125,
+    activeMs: 150,
+    postMotionLockMs: 330,
+    range: 120,
+    arcHalfRad: Math.PI,
+    dashSpeed: 200,
+    isAoeBurst: true,
+  },
+  {
+    id: 'skill-linear-thrust',
+    name: 'Linear',
+    spCost: 15,
+    cooldownMs: 3500,
+    auraHex: '#38bdf8',
+    auraNum: 0x38bdf8,
+    motionValue: 1.75,
+    poiseDamage: 32,
+    startupMs: 95,
+    activeMs: 110,
+    postMotionLockMs: 250,
+    range: 130,
+    arcHalfRad: Phaser.Math.DegToRad(45),
+    dashSpeed: 620,
+    isAoeBurst: false,
+    extraCritRate: 0.25,
+  },
+  {
+    id: 'skill-avalanche',
+    name: 'Avalanche',
+    spCost: 30,
+    cooldownMs: 9000,
+    auraHex: '#ef4444',
+    auraNum: 0xef4444,
+    motionValue: 2.6,
+    poiseDamage: 110,
+    startupMs: 190,
+    activeMs: 140,
+    postMotionLockMs: 440,
+    range: 122,
+    arcHalfRad: Phaser.Math.DegToRad(80),
+    dashSpeed: 320,
+    isAoeBurst: false,
+  },
+  {
+    id: 'skill-crimson-cleaver',
+    name: 'Crimson Cleaver',
+    spCost: 36,
+    cooldownMs: 11000,
+    auraHex: '#ef4444',
+    auraNum: 0xef4444,
+    motionValue: 3.1,
+    poiseDamage: 100,
+    startupMs: 195,
+    activeMs: 150,
+    postMotionLockMs: 450,
+    range: 126,
+    arcHalfRad: Phaser.Math.DegToRad(110),
+    dashSpeed: 290,
+    isAoeBurst: false,
+  },
+  {
+    id: 'weapon-bulwark-bash',
+    name: 'Bulwark Bash',
+    spCost: 18,
+    cooldownMs: 7000,
+    auraHex: '#38bdf8',
+    auraNum: 0x38bdf8,
+    motionValue: 1.3,
+    poiseDamage: 75,
+    startupMs: 110,
+    activeMs: 130,
+    postMotionLockMs: 260,
+    range: 92,
+    arcHalfRad: Phaser.Math.DegToRad(72),
+    dashSpeed: 460,
+    isAoeBurst: false,
+  },
 ];
+
+const SKILL_SLOT_KEYS = ['Q', 'E', 'R', 'F'] as const;
 
 const ARENA_WIDTH = 1280;
 const ARENA_HEIGHT = 720;
@@ -172,11 +323,14 @@ const WALL_THICKNESS = 44;
 export class CombatScene extends Phaser.Scene {
   private hud: CombatHud | null = null;
   private unsubAction: (() => void) | null = null;
+  private unsubBuild: (() => void) | null = null;
 
   // Física e obstáculos
   private wallsGroup!: Phaser.Physics.Arcade.StaticGroup;
 
   // Jogador
+  private skillBonuses!: AggregatedSkillBonuses;
+  private equippedSkills: SwordSkillConfig[] = [];
   private playerStats!: DerivedStats;
   private playerBody!: Phaser.Physics.Arcade.Image;
   private playerVisual!: Phaser.GameObjects.Sprite | Phaser.GameObjects.Container;
@@ -197,6 +351,10 @@ export class CombatScene extends Phaser.Scene {
   private dodgeDirX = 1;
   private dodgeDirY = 0;
   private dodgeAfterimageAccMs = 0;
+  private evasiveFocusTimerMs = 0;
+  private ironWillUsed = false;
+  private ironWillInvulnTimerMs = 0;
+  private lastSwordSkillId = '';
 
   // Bloqueio e Parry
   private isGuardHeld = false;
@@ -239,8 +397,13 @@ export class CombatScene extends Phaser.Scene {
     l: Phaser.Input.Keyboard.Key;
     q: Phaser.Input.Keyboard.Key;
     e: Phaser.Input.Keyboard.Key;
+    r: Phaser.Input.Keyboard.Key;
+    f: Phaser.Input.Keyboard.Key;
+    t: Phaser.Input.Keyboard.Key;
     one: Phaser.Input.Keyboard.Key;
     two: Phaser.Input.Keyboard.Key;
+    three: Phaser.Input.Keyboard.Key;
+    four: Phaser.Input.Keyboard.Key;
     space: Phaser.Input.Keyboard.Key;
     shift: Phaser.Input.Keyboard.Key;
   };
@@ -252,6 +415,7 @@ export class CombatScene extends Phaser.Scene {
   }
 
   create(): void {
+    skillTreeOverlay.ensureMounted();
     this.resetState();
     this.ensureDummyPhysicsTexture();
     this.buildArena();
@@ -268,7 +432,7 @@ export class CombatScene extends Phaser.Scene {
   }
 
   private resetState(): void {
-    this.playerStats = computeDerivedStats(DEFAULT_PLAYER_ATTRIBUTES);
+    this.recalculatePlayerStats(false);
     this.playerHp = this.playerStats.maxHp;
     this.playerStamina = this.playerStats.maxStamina;
     this.playerSp = this.playerStats.maxSp;
@@ -279,15 +443,19 @@ export class CombatScene extends Phaser.Scene {
     this.staminaRegenDelayTimerMs = 0;
     this.dodgeCooldownTimerMs = 0;
     this.dodgeElapsedMs = 0;
+    this.evasiveFocusTimerMs = 0;
+    this.ironWillUsed = false;
+    this.ironWillInvulnTimerMs = 0;
+    this.lastSwordSkillId = '';
     this.isGuardHeld = false;
     this.parryWindowTimerMs = 0;
     this.lightComboStep = 0;
     this.lightComboResetTimerMs = 0;
     this.currentAttack = null;
-    this.skillCooldowns = {
-      'skill-slant': 0,
-      'skill-sonic-leap': 0,
-    };
+    this.skillCooldowns = {};
+    for (const sk of this.equippedSkills) {
+      this.skillCooldowns[sk.id] = 0;
+    }
     this.hitstopTimerMs = 0;
     this.comboCount = 0;
     this.comboDecayTimerMs = 0;
@@ -299,6 +467,62 @@ export class CombatScene extends Phaser.Scene {
     this.hudEmitAccumulatorMs = 0;
     this.enemies = [];
     this.nextEnemyUid = 1;
+  }
+
+  private recalculatePlayerStats(preserveCurrentResources: boolean): void {
+    const prevStats = this.playerStats;
+    this.skillBonuses = playerBuildStore.getBonuses();
+
+    this.playerStats = computeDerivedStats(DEFAULT_PLAYER_ATTRIBUTES, {
+      equipHp: this.skillBonuses.maxHpFlat,
+      equipStamina: this.skillBonuses.maxStaminaFlat,
+      equipSp: this.skillBonuses.maxSpFlat,
+      passiveCritBonus: this.skillBonuses.critRateBonus,
+      passiveCritMultBonus: this.skillBonuses.critMultBonus,
+      atkPercentBonus: this.skillBonuses.atkPercent,
+      defPercentBonus: this.skillBonuses.defPercent,
+      maxHpPercentBonus: this.skillBonuses.maxHpPercent,
+      moveSpeedPercentBonus: this.skillBonuses.moveSpeedPercent,
+    });
+
+    if (preserveCurrentResources && prevStats) {
+      const hpDelta = Math.max(0, this.playerStats.maxHp - prevStats.maxHp);
+      const stamDelta = Math.max(0, this.playerStats.maxStamina - prevStats.maxStamina);
+      const spDelta = Math.max(0, this.playerStats.maxSp - prevStats.maxSp);
+      this.playerHp = Math.min(this.playerStats.maxHp, this.playerHp + hpDelta);
+      this.playerStamina = Math.min(this.playerStats.maxStamina, this.playerStamina + stamDelta);
+      this.playerSp = Math.min(this.playerStats.maxSp, this.playerSp + spDelta);
+    }
+
+    this.refreshEquippedSkills();
+  }
+
+  private refreshEquippedSkills(): void {
+    const unlockedActive = new Set(this.skillBonuses.unlockedActiveSkillIds);
+    const chosen: SwordSkillConfig[] = [];
+
+    for (const entry of SWORD_SKILL_CATALOG) {
+      if (!unlockedActive.has(entry.id)) continue;
+      const slotKey = SKILL_SLOT_KEYS[chosen.length];
+      if (!slotKey) break;
+      chosen.push({
+        ...entry,
+        key: slotKey,
+      });
+      if (this.skillCooldowns[entry.id] === undefined) {
+        this.skillCooldowns[entry.id] = 0;
+      }
+    }
+
+    // Fallback de segurança caso nenhuma skill ativa esteja desbloqueada
+    if (chosen.length === 0) {
+      const slant = SWORD_SKILL_CATALOG[0];
+      if (slant) {
+        chosen.push({ ...slant, key: 'Q' });
+      }
+    }
+
+    this.equippedSkills = chosen;
   }
 
   private ensureDummyPhysicsTexture(): void {
@@ -580,6 +804,9 @@ export class CombatScene extends Phaser.Scene {
       exposedTimerMs: 0,
       staggerTimerMs: 0,
       timeSinceHitMs: 0,
+      bleedStacks: 0,
+      bleedDurationMs: 0,
+      bleedTickAccMs: 0,
       telegraphGfx,
       barGfx,
       statusLabel,
@@ -606,8 +833,13 @@ export class CombatScene extends Phaser.Scene {
       l: kb.addKey(Phaser.Input.Keyboard.KeyCodes.L),
       q: kb.addKey(Phaser.Input.Keyboard.KeyCodes.Q),
       e: kb.addKey(Phaser.Input.Keyboard.KeyCodes.E),
+      r: kb.addKey(Phaser.Input.Keyboard.KeyCodes.R),
+      f: kb.addKey(Phaser.Input.Keyboard.KeyCodes.F),
+      t: kb.addKey(Phaser.Input.Keyboard.KeyCodes.T),
       one: kb.addKey(Phaser.Input.Keyboard.KeyCodes.ONE),
       two: kb.addKey(Phaser.Input.Keyboard.KeyCodes.TWO),
+      three: kb.addKey(Phaser.Input.Keyboard.KeyCodes.THREE),
+      four: kb.addKey(Phaser.Input.Keyboard.KeyCodes.FOUR),
       space: kb.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE),
       shift: kb.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT),
     };
@@ -618,7 +850,7 @@ export class CombatScene extends Phaser.Scene {
     });
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      if (this.combatEnded) return;
+      if (this.combatEnded || skillTreeOverlay.isOpen()) return;
       this.lastPointerWorld.set(pointer.worldX, pointer.worldY);
       this.pointerActive = true;
 
@@ -651,12 +883,21 @@ export class CombatScene extends Phaser.Scene {
         this.scene.start('TitleScene');
       }
     });
+
+    this.unsubBuild = eventBus.on('build:changed', () => {
+      this.recalculatePlayerStats(true);
+      this.emitHudState();
+    });
   }
 
   private cleanupScene(): void {
     if (this.unsubAction) {
       this.unsubAction();
       this.unsubAction = null;
+    }
+    if (this.unsubBuild) {
+      this.unsubBuild();
+      this.unsubBuild = null;
     }
     if (this.hud) {
       this.hud.destroy();
@@ -666,6 +907,18 @@ export class CombatScene extends Phaser.Scene {
 
   update(_time: number, rawDelta: number): void {
     const delta = Math.min(rawDelta, 50);
+
+    // Pausa o combate enquanto a Árvore de Habilidades estiver aberta
+    if (skillTreeOverlay.isOpen()) {
+      this.setEntityVelocitiesPaused();
+      return;
+    }
+
+    if (Phaser.Input.Keyboard.JustDown(this.keys.t)) {
+      eventBus.emit('ui:toggle-skill-tree', { open: true });
+      this.setEntityVelocitiesPaused();
+      return;
+    }
 
     // Hitstop congela o combate mas preserva o screen shake
     if (this.hitstopTimerMs > 0) {
@@ -710,12 +963,20 @@ export class CombatScene extends Phaser.Scene {
       this.tryHeavyAttack();
     }
     if (Phaser.Input.Keyboard.JustDown(this.keys.q) || Phaser.Input.Keyboard.JustDown(this.keys.one)) {
-      const slant = SWORD_SKILLS[0];
-      if (slant) this.trySwordSkill(slant);
+      const slot0 = this.equippedSkills[0];
+      if (slot0) this.trySwordSkill(slot0);
     }
     if (Phaser.Input.Keyboard.JustDown(this.keys.e) || Phaser.Input.Keyboard.JustDown(this.keys.two)) {
-      const sonic = SWORD_SKILLS[1];
-      if (sonic) this.trySwordSkill(sonic);
+      const slot1 = this.equippedSkills[1];
+      if (slot1) this.trySwordSkill(slot1);
+    }
+    if (Phaser.Input.Keyboard.JustDown(this.keys.r) || Phaser.Input.Keyboard.JustDown(this.keys.three)) {
+      const slot2 = this.equippedSkills[2];
+      if (slot2) this.trySwordSkill(slot2);
+    }
+    if (Phaser.Input.Keyboard.JustDown(this.keys.f) || Phaser.Input.Keyboard.JustDown(this.keys.four)) {
+      const slot3 = this.equippedSkills[3];
+      if (slot3) this.trySwordSkill(slot3);
     }
     if (Phaser.Input.Keyboard.JustDown(this.keys.space)) {
       this.tryDodge();
@@ -780,7 +1041,7 @@ export class CombatScene extends Phaser.Scene {
       this.currentAttack = null;
     }
     this.isGuardHeld = true;
-    this.parryWindowTimerMs = PARRY_WINDOW_MS;
+    this.parryWindowTimerMs = PARRY_WINDOW_MS + this.skillBonuses.parryWindowBonusMs;
     this.playPlayerSpriteAnim('hero-swordsman-parry', false);
   }
 
@@ -814,9 +1075,13 @@ export class CombatScene extends Phaser.Scene {
 
   private tryLightAttack(): void {
     if (!this.canStartOffense()) return;
-    if (this.playerStamina < STAMINA_COST_LIGHT) return;
+    const staminaCost = Math.max(
+      4,
+      Math.round(STAMINA_COST_LIGHT * (1 - this.skillBonuses.lightStaminaDiscount))
+    );
+    if (this.playerStamina < staminaCost) return;
 
-    this.spendStamina(STAMINA_COST_LIGHT);
+    this.spendStamina(staminaCost);
     this.isGuardHeld = false;
     this.parryWindowTimerMs = 0;
 
@@ -829,6 +1094,10 @@ export class CombatScene extends Phaser.Scene {
       3: { mv: 1.25, poise: 28, start: 125, active: 90, rec: 220, range: 94, arc: Phaser.Math.DegToRad(72) },
     };
     const chosen = specs[this.lightComboStep] ?? specs[1]!;
+    const recoveryMs =
+      this.lightComboStep === 3
+        ? Math.round(chosen.rec * (1 - this.skillBonuses.lightRecoveryReduce))
+        : chosen.rec;
 
     this.startAttack({
       id: `light-${this.lightComboStep}`,
@@ -840,7 +1109,7 @@ export class CombatScene extends Phaser.Scene {
       isHeavy: false,
       startupMs: chosen.start,
       activeMs: chosen.active,
-      recoveryMs: chosen.rec,
+      recoveryMs,
       dashSpeed: 125,
       auraColor: 0xe0f2fe,
       spGainOnHit: SP_GAIN_LIGHT_HIT,
@@ -876,7 +1145,13 @@ export class CombatScene extends Phaser.Scene {
   }
 
   private trySwordSkill(skill: SwordSkillConfig): void {
-    if (this.playerState !== 'idle') return;
+    const canSkillConnect =
+      this.skillBonuses.skillConnectEnabled &&
+      this.playerState === 'post_motion_lock' &&
+      this.playerStateTimerMs <= 180 &&
+      this.lastSwordSkillId !== skill.id;
+
+    if (this.playerState !== 'idle' && !canSkillConnect) return;
     const currentCd = this.skillCooldowns[skill.id] ?? 0;
     if (currentCd > 0) return;
     if (this.playerSp < skill.spCost) return;
@@ -886,10 +1161,17 @@ export class CombatScene extends Phaser.Scene {
     this.isGuardHeld = false;
     this.parryWindowTimerMs = 0;
     this.lightComboStep = 0;
+    this.lastSwordSkillId = skill.id;
 
     // Flash geométrico de pré-ativação de Sword Skill estilo SAO
     this.spawnSkillActivationRing(this.playerBody.x, this.playerBody.y, skill.auraNum);
-    this.spawnFloatingText(this.playerBody.x, this.playerBody.y - 42, skill.name.toUpperCase(), skill.auraHex, 15);
+    this.spawnFloatingText(
+      this.playerBody.x,
+      this.playerBody.y - 42,
+      canSkillConnect ? `SKILL CONNECT • ${skill.name.toUpperCase()}` : skill.name.toUpperCase(),
+      skill.auraHex,
+      15
+    );
 
     this.currentAttack = {
       id: skill.id,
@@ -907,6 +1189,9 @@ export class CombatScene extends Phaser.Scene {
       spGainOnHit: 0,
       hitEnemyIds: new Set(),
       isAoeBurst: skill.isAoeBurst,
+      extraArmorPen: skill.extraArmorPen,
+      extraCritRate: skill.extraCritRate,
+      extraDamageBonus: canSkillConnect ? 0.15 : 0,
     };
 
     this.playerState = 'skill_startup';
@@ -946,7 +1231,13 @@ export class CombatScene extends Phaser.Scene {
         this.comboCount = 0;
       }
     }
-    for (const skill of SWORD_SKILLS) {
+    if (this.evasiveFocusTimerMs > 0) {
+      this.evasiveFocusTimerMs = Math.max(0, this.evasiveFocusTimerMs - delta);
+    }
+    if (this.ironWillInvulnTimerMs > 0) {
+      this.ironWillInvulnTimerMs = Math.max(0, this.ironWillInvulnTimerMs - delta);
+    }
+    for (const skill of this.equippedSkills) {
       const cd = this.skillCooldowns[skill.id] ?? 0;
       if (cd > 0) {
         this.skillCooldowns[skill.id] = Math.max(0, cd - delta);
@@ -981,7 +1272,9 @@ export class CombatScene extends Phaser.Scene {
     // Máquina de estados do jogador
     switch (this.playerState) {
       case 'idle': {
-        const speedMult = this.isGuardHeld ? 0.45 : 1.0;
+        const isLowHp = this.playerStats.maxHp > 0 && this.playerHp / this.playerStats.maxHp < 0.35;
+        const lowHpSpeedMult = isLowHp ? 1 + this.skillBonuses.lowHpMoveSpeedBonus : 1;
+        const speedMult = (this.isGuardHeld ? 0.45 : 1.0) * lowHpSpeedMult;
         const vx = move.x * this.playerStats.moveSpeed * speedMult;
         const vy = move.y * this.playerStats.moveSpeed * speedMult;
         body.setVelocity(vx, vy);
@@ -1134,11 +1427,27 @@ export class CombatScene extends Phaser.Scene {
   }
 
   private isPlayerInvulnerable(): boolean {
+    if (this.ironWillInvulnTimerMs > 0) return true;
     if (this.playerState !== 'dodge') return false;
     return (
       this.dodgeElapsedMs >= DODGE_IFRAME_START_MS &&
       this.dodgeElapsedMs <= DODGE_IFRAME_START_MS + DODGE_IFRAMES_MS
     );
+  }
+
+  private countNearbyEnemies(radiusPx: number): number {
+    let count = 0;
+    for (const enemy of this.enemies) {
+      if (enemy.aiState === 'dead') continue;
+      const dist = Phaser.Math.Distance.Between(
+        this.playerBody.x,
+        this.playerBody.y,
+        enemy.bodyObj.x,
+        enemy.bodyObj.y
+      );
+      if (dist <= radiusPx) count += 1;
+    }
+    return count;
   }
 
   private resolvePlayerAttackHits(attack: ActivePlayerAttack): void {
@@ -1173,16 +1482,52 @@ export class CombatScene extends Phaser.Scene {
     const isExposed = enemy.exposedTimerMs > 0;
     const isStaggered = enemy.staggerTimerMs > 0;
 
+    const isLowHp = this.playerStats.maxHp > 0 && this.playerHp / this.playerStats.maxHp < 0.35;
+    const isOutnumbered = this.countNearbyEnemies(140) >= 2;
+    const targetLowHp = enemy.maxHp > 0 && enemy.hp / enemy.maxHp < 0.25;
+
+    let skillPowerBonus = attack.extraDamageBonus ?? 0;
+    if (attack.isSwordSkill) {
+      skillPowerBonus += this.skillBonuses.skillDamagePercent;
+    }
+    if (isLowHp) {
+      skillPowerBonus += this.skillBonuses.lowHpDamageBonus;
+    }
+    if (isOutnumbered) {
+      skillPowerBonus += this.skillBonuses.multiEnemyDamageBonus;
+    }
+    if (targetLowHp) {
+      skillPowerBonus += this.skillBonuses.lastAttackerDamageBonus;
+    }
+    if (this.evasiveFocusTimerMs > 0 && this.skillBonuses.evasiveFocusAtkBonus > 0) {
+      skillPowerBonus += this.skillBonuses.evasiveFocusAtkBonus;
+      this.evasiveFocusTimerMs = 0;
+    }
+
+    const effectiveCritRate = Math.min(
+      0.95,
+      this.playerStats.critRate +
+        (attack.extraCritRate ?? 0) +
+        (isLowHp ? this.skillBonuses.lowHpCritRateBonus : 0)
+    );
+
+    const effectiveExposeMult = EXPOSED_MULTIPLIER + this.skillBonuses.exposeMultBonus;
+    const effectiveArmorPen = this.skillBonuses.armorPenPercent + (attack.extraArmorPen ?? 0);
+
     const result = calculateDamage({
       attackerAtk: this.playerStats.atk,
       attackerStr: DEFAULT_PLAYER_ATTRIBUTES.str,
-      attackerCritRate: this.playerStats.critRate,
+      attackerCritRate: effectiveCritRate,
       attackerCritMult: this.playerStats.critMult,
       motionValue: attack.motionValue,
+      skillPowerBonus,
       basePoiseDamage: attack.basePoiseDamage,
+      poiseDamageMultiplier: 1 + this.skillBonuses.poiseDamagePercent,
       targetDef: enemy.def.def,
+      armorPenPercent: effectiveArmorPen,
       targetCurrentPoise: enemy.poise,
       isExposed,
+      exposeMultiplier: effectiveExposeMult,
       isStaggered,
     });
 
@@ -1240,6 +1585,33 @@ export class CombatScene extends Phaser.Scene {
 
     this.spawnFloatingText(enemy.bodyObj.x, enemy.bodyObj.y - 26, label, dmgColor, dmgSize);
 
+    // Passiva: Lâmina Serrilhada (Sangramento em Críticos e Sword Skills) + Hemorragia Crítica
+    if (enemy.hp > 0 && this.skillBonuses.bleedOnCrit && (result.isCrit || attack.isSwordSkill)) {
+      enemy.bleedStacks = Math.min(5, enemy.bleedStacks + 1);
+      enemy.bleedDurationMs = 5000;
+      if (enemy.bleedStacks >= 5 && this.skillBonuses.hemorrhageBurstMult > 0) {
+        const burstDmg = Math.max(1, Math.floor(this.playerStats.atk * this.skillBonuses.hemorrhageBurstMult));
+        enemy.hp = Math.max(0, enemy.hp - burstDmg);
+        enemy.bleedStacks = 0;
+        enemy.bleedDurationMs = 0;
+        this.spawnFloatingText(
+          enemy.bodyObj.x,
+          enemy.bodyObj.y - 54,
+          `HEMORRAGIA! -${burstDmg}`,
+          '#f43f5e',
+          19
+        );
+      } else {
+        this.spawnFloatingText(
+          enemy.bodyObj.x + 18,
+          enemy.bodyObj.y - 40,
+          `SANGRAMENTO x${enemy.bleedStacks}`,
+          '#fb7185',
+          11
+        );
+      }
+    }
+
     // Hitstop + screen shake
     if (enemy.hp <= 0) {
       this.killEnemy(enemy);
@@ -1266,6 +1638,22 @@ export class CombatScene extends Phaser.Scene {
       this.hideEnemyTelegraphSprite(enemy);
       enemy.poise = enemy.maxPoise;
       this.spawnFloatingText(enemy.bodyObj.x, enemy.bodyObj.y - 50, 'POSTURA QUEBRADA!', '#fbbf24', 13);
+
+      // Passiva: Quebrador de Postura
+      if (this.skillBonuses.staggerStaminaRecover > 0) {
+        this.playerStamina = Math.min(
+          this.playerStats.maxStamina,
+          this.playerStamina + this.skillBonuses.staggerStaminaRecover
+        );
+      }
+      if (this.skillBonuses.staggerCooldownReduceMs > 0) {
+        for (const sk of this.equippedSkills) {
+          const cur = this.skillCooldowns[sk.id] ?? 0;
+          if (cur > 0) {
+            this.skillCooldowns[sk.id] = Math.max(0, cur - this.skillBonuses.staggerCooldownReduceMs);
+          }
+        }
+      }
     }
   }
 
@@ -1296,6 +1684,26 @@ export class CombatScene extends Phaser.Scene {
       if (enemy.aiState === 'dead') continue;
 
       const eBody = enemy.bodyObj.body as Phaser.Physics.Arcade.Body;
+
+      // Dano periódico de Sangramento (Lâmina Serrilhada)
+      if (enemy.bleedDurationMs > 0 && enemy.bleedStacks > 0) {
+        enemy.bleedDurationMs = Math.max(0, enemy.bleedDurationMs - delta);
+        enemy.bleedTickAccMs += delta;
+        if (enemy.bleedTickAccMs >= 1000) {
+          enemy.bleedTickAccMs -= 1000;
+          const bleedDmg = Math.max(1, Math.floor(this.playerStats.atk * 0.08 * enemy.bleedStacks));
+          enemy.hp = Math.max(0, enemy.hp - bleedDmg);
+          this.spawnFloatingText(enemy.bodyObj.x, enemy.bodyObj.y - 24, `-${bleedDmg}`, '#fb7185', 14);
+          if (enemy.hp <= 0) {
+            this.killEnemy(enemy);
+            continue;
+          }
+        }
+        if (enemy.bleedDurationMs === 0) {
+          enemy.bleedStacks = 0;
+          enemy.bleedTickAccMs = 0;
+        }
+      }
 
       // Regeneração de postura após 3s sem sofrer dano
       enemy.timeSinceHitMs += delta;
@@ -1592,7 +2000,22 @@ export class CombatScene extends Phaser.Scene {
 
     // Esquiva com i-frames atravessa qualquer ataque (inclusive carmesim!)
     if (this.isPlayerInvulnerable()) {
-      this.spawnFloatingText(this.playerBody.x, this.playerBody.y - 36, 'ESQUIVA!', '#7dd3fc', 14);
+      if (this.playerState === 'dodge' && this.skillBonuses.evasiveFocusSpGain > 0) {
+        this.playerSp = Math.min(
+          this.playerStats.maxSp,
+          this.playerSp + this.skillBonuses.evasiveFocusSpGain
+        );
+        this.evasiveFocusTimerMs = 2000;
+        this.spawnFloatingText(
+          this.playerBody.x,
+          this.playerBody.y - 36,
+          `REFLEXO! +${this.skillBonuses.evasiveFocusSpGain} SP`,
+          '#38bdf8',
+          14
+        );
+      } else {
+        this.spawnFloatingText(this.playerBody.x, this.playerBody.y - 36, 'ESQUIVA!', '#7dd3fc', 14);
+      }
       return;
     }
 
@@ -1607,14 +2030,23 @@ export class CombatScene extends Phaser.Scene {
 
     const isBlocking = this.isGuardHeld && !isUnblockable && this.playerState === 'idle';
     const isGuardBroken = this.playerState === 'guard_break';
+    const isOutnumbered = this.countNearbyEnemies(140) >= 2;
+    const effectiveDef = Math.floor(
+      this.playerStats.def * (1 + (isOutnumbered ? this.skillBonuses.multiEnemyDefBonus : 0))
+    );
+    const effectiveBlockMult = Math.max(
+      0.15,
+      BLOCK_DAMAGE_MULTIPLIER - this.skillBonuses.blockMitigationBonus
+    );
 
     const result = calculateDamage({
       attackerAtk: enemy.def.atk,
       motionValue: isUnblockable ? 1.05 : 1.0,
       basePoiseDamage: isUnblockable ? 35 : 22,
-      targetDef: this.playerStats.def,
+      targetDef: effectiveDef,
       targetCurrentPoise: this.playerPoise,
       isBlocking,
+      blockDamageMultiplier: effectiveBlockMult,
       isParried: false,
       isGuardBroken,
       isUnblockable,
@@ -1648,6 +2080,24 @@ export class CombatScene extends Phaser.Scene {
     this.cameras.main.shake(result.isBlocked ? 90 : 180, result.isBlocked ? 0.004 : 0.0095);
 
     if (this.playerHp <= 0) {
+      // Passiva: Vontade de Sobreviver (1x por incursão)
+      if (this.skillBonuses.ironWillEnabled && !this.ironWillUsed) {
+        this.ironWillUsed = true;
+        this.playerHp = 1;
+        this.ironWillInvulnTimerMs = 1000;
+        this.spawnFloatingText(
+          this.playerBody.x,
+          this.playerBody.y - 52,
+          'VONTADE DE SOBREVIVER! (1 HP)',
+          '#facc15',
+          15
+        );
+        eventBus.emit('ui:notification', {
+          message: 'VONTADE DE SOBREVIVER ATIVADA! 1s DE INVULNERABILIDADE',
+          tone: 'warning',
+        });
+        return;
+      }
       this.handlePlayerDeath();
     }
   }
@@ -1655,12 +2105,20 @@ export class CombatScene extends Phaser.Scene {
   private executePerfectParry(enemy: EnemyEntity): void {
     this.parriesLanded += 1;
     this.parryWindowTimerMs = 0;
-    this.playerSp = Math.min(this.playerStats.maxSp, this.playerSp + SP_GAIN_PERFECT_PARRY);
 
-    // Quebra a postura do inimigo e aplica EXPOSTO (2.2x por 1.8s)
+    const spGain = SP_GAIN_PERFECT_PARRY + this.skillBonuses.parrySpBonus;
+    this.playerSp = Math.min(this.playerStats.maxSp, this.playerSp + spGain);
+    if (this.skillBonuses.parryStaminaRecover > 0) {
+      this.playerStamina = Math.min(
+        this.playerStats.maxStamina,
+        this.playerStamina + this.skillBonuses.parryStaminaRecover
+      );
+    }
+
+    // Quebra a postura do inimigo e aplica EXPOSTO
     enemy.poise = 0;
     enemy.aiState = 'exposed';
-    enemy.exposedTimerMs = EXPOSED_DURATION_MS;
+    enemy.exposedTimerMs = EXPOSED_DURATION_MS + this.skillBonuses.exposeDurationBonusMs;
     enemy.staggerTimerMs = 0;
     enemy.telegraphGfx.clear();
     this.hideEnemyTelegraphSprite(enemy);
@@ -1675,9 +2133,13 @@ export class CombatScene extends Phaser.Scene {
     const midY = (this.playerBody.y + enemy.bodyObj.y) / 2;
     this.spawnParrySparkVfx(midX, midY);
 
-    this.spawnFloatingText(this.playerBody.x, this.playerBody.y - 44, 'PARRY! +15 SP', '#fef08a', 17);
+    const parryText =
+      this.skillBonuses.parryStaminaRecover > 0
+        ? `PARRY! +${spGain} SP +${this.skillBonuses.parryStaminaRecover} STAM`
+        : `PARRY! +${spGain} SP`;
+    this.spawnFloatingText(this.playerBody.x, this.playerBody.y - 44, parryText, '#fef08a', 17);
     eventBus.emit('combat:parry-flash', {
-      spGained: SP_GAIN_PERFECT_PARRY,
+      spGained: spGain,
       targetName: enemy.def.name,
     });
   }
@@ -1704,6 +2166,11 @@ export class CombatScene extends Phaser.Scene {
     const alive = this.enemies.filter((e) => e.aiState !== 'dead').length;
     if (alive === 0) {
       this.combatEnded = true;
+      playerBuildStore.addPoints(2);
+      eventBus.emit('ui:notification', {
+        message: 'ARENA LIMPA! +2 PONTOS DE HABILIDADE — Pressione [T]',
+        tone: 'loot',
+      });
       this.emitHudState();
       eventBus.emit('combat:outcome', {
         outcome: 'victory',
@@ -2021,7 +2488,7 @@ export class CombatScene extends Phaser.Scene {
       isBlocking: this.isGuardHeld && this.playerState === 'idle',
     });
 
-    const skillsPayload: SkillSlotHudState[] = SWORD_SKILLS.map((skill) => ({
+    const skillsPayload: SkillSlotHudState[] = this.equippedSkills.map((skill) => ({
       id: skill.id,
       key: skill.key,
       name: skill.name,

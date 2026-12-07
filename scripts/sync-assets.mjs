@@ -38,7 +38,7 @@ async function main() {
     if (
       typeof r.file === 'string' &&
       r.file.startsWith(PROJECT_PREFIX) &&
-      (r.status === 'rendered' || r.status === 'cached') &&
+      (r.status === 'rendered' || r.status === 'cached' || r.status === 'success') &&
       r.id
     ) {
       validatedById.set(r.id, r);

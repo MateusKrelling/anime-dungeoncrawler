@@ -1,0 +1,72 @@
+{
+  "id": "ruin-stalker",
+  "name": "Ruin Stalker",
+  "image": "ruin-stalker.spritesheet.png",
+  "size": {
+    "w": 384,
+    "h": 64
+  },
+  "frameSize": {
+    "w": 64,
+    "h": 64
+  },
+  "fps": 12,
+  "totalFrames": 6,
+  "pixelArt": false,
+  "frames": [
+    {
+      "index": 0,
+      "name": "ruin-stalker_000",
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "durationMs": 83
+    },
+    {
+      "index": 1,
+      "name": "ruin-stalker_001",
+      "x": 64,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "durationMs": 83
+    },
+    {
+      "index": 2,
+      "name": "ruin-stalker_002",
+      "x": 128,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "durationMs": 83
+    },
+    {
+      "index": 3,
+      "name": "ruin-stalker_003",
+      "x": 192,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "durationMs": 83
+    },
+    {
+      "index": 4,
+      "name": "ruin-stalker_004",
+      "x": 256,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "durationMs": 83
+    },
+    {
+      "index": 5,
+      "name": "ruin-stalker_005",
+      "x": 320,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "durationMs": 83
+    }
+  ]
+}

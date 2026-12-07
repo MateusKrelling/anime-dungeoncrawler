@@ -1,4 +1,774 @@
 {
   "schemaVersion": 1,
-  "nodes": []
+  "nodes": [
+    {
+      "id": "weapon-sword-1h",
+      "name": "Maestria: Espada 1M",
+      "branch": "weapon_mastery",
+      "type": "mastery",
+      "weaponClass": "one_handed_sword",
+      "cost": 1,
+      "prerequisites": [],
+      "position": { "x": -220, "y": -160 },
+      "iconAssetId": "ui-icon-branch-weapon",
+      "description": "+10% ATK com Espada 1M; -10% recovery no 3º hit do combo leve.",
+      "modifiers": [
+        { "stat": "atkPercent", "mode": "percent", "value": 0.1 },
+        { "stat": "lightRecoveryReduce", "mode": "percent", "value": 0.1 }
+      ]
+    },
+    {
+      "id": "weapon-rapier",
+      "name": "Maestria: Rapieira",
+      "branch": "weapon_mastery",
+      "type": "mastery",
+      "weaponClass": "rapier",
+      "cost": 1,
+      "prerequisites": [],
+      "position": { "x": -220, "y": -340 },
+      "iconAssetId": "ui-icon-branch-weapon",
+      "description": "Libera Rapieiras; +12% CritRate e +15% velocidade de ataque com estocadas.",
+      "modifiers": [
+        { "stat": "critRateBonus", "mode": "flat", "value": 0.12 },
+        { "stat": "moveSpeedPercent", "mode": "percent", "value": 0.05 }
+      ]
+    },
+    {
+      "id": "weapon-greatsword-2h",
+      "name": "Maestria: Espada 2M",
+      "branch": "weapon_mastery",
+      "type": "mastery",
+      "weaponClass": "two_handed_sword",
+      "cost": 1,
+      "prerequisites": [],
+      "position": { "x": -420, "y": -160 },
+      "iconAssetId": "ui-icon-branch-weapon",
+      "description": "Libera Espadas 2M; +30% PoiseDamage e +15% alcance de arco.",
+      "modifiers": [
+        { "stat": "poiseDamagePercent", "mode": "percent", "value": 0.3 },
+        { "stat": "atkPercent", "mode": "percent", "value": 0.06 }
+      ]
+    },
+    {
+      "id": "weapon-spear",
+      "name": "Maestria: Lança",
+      "branch": "weapon_mastery",
+      "type": "mastery",
+      "weaponClass": "spear",
+      "cost": 1,
+      "prerequisites": ["weapon-rapier"],
+      "position": { "x": -620, "y": -340 },
+      "iconAssetId": "ui-icon-branch-weapon",
+      "description": "Libera Lanças; +35px alcance frontal e +12% dano em inimigos a >60px.",
+      "modifiers": [
+        { "stat": "atkPercent", "mode": "percent", "value": 0.08 },
+        { "stat": "poiseDamagePercent", "mode": "percent", "value": 0.1 }
+      ]
+    },
+    {
+      "id": "weapon-battleaxe",
+      "name": "Maestria: Machado de Guerra",
+      "branch": "weapon_mastery",
+      "type": "mastery",
+      "weaponClass": "axe",
+      "cost": 1,
+      "prerequisites": ["weapon-greatsword-2h"],
+      "position": { "x": -620, "y": -160 },
+      "iconAssetId": "ui-icon-branch-weapon",
+      "description": "Libera Machados; ataques pesados causam +25% dano contra alvos com armadura (DEF >= 30).",
+      "modifiers": [
+        { "stat": "atkPercent", "mode": "percent", "value": 0.08 },
+        { "stat": "armorPenPercent", "mode": "percent", "value": 0.12 }
+      ]
+    },
+    {
+      "id": "weapon-daggers",
+      "name": "Maestria: Adagas",
+      "branch": "weapon_mastery",
+      "type": "mastery",
+      "weaponClass": "daggers",
+      "cost": 1,
+      "prerequisites": ["weapon-rapier"],
+      "position": { "x": -420, "y": -520 },
+      "iconAssetId": "ui-icon-branch-weapon",
+      "description": "Libera Adagas; -25% custo de Stamina em ataques leves e +35% dano pelas costas (Backstab).",
+      "modifiers": [
+        { "stat": "lightStaminaDiscount", "mode": "percent", "value": 0.25 },
+        { "stat": "critMultBonus", "mode": "flat", "value": 0.15 }
+      ]
+    },
+    {
+      "id": "weapon-shield",
+      "name": "Maestria: Escudo",
+      "branch": "weapon_mastery",
+      "type": "mastery",
+      "weaponClass": "shield",
+      "cost": 1,
+      "prerequisites": ["weapon-sword-1h"],
+      "position": { "x": -420, "y": -340 },
+      "iconAssetId": "ui-icon-branch-weapon",
+      "description": "Libera Escudos; mitigação do Bloqueio sobe de 70% para 85% e +20ms na janela de Parry.",
+      "modifiers": [
+        { "stat": "defPercent", "mode": "percent", "value": 0.12 },
+        { "stat": "blockMitigationBonus", "mode": "flat", "value": 0.15 },
+        { "stat": "parryWindowBonusMs", "mode": "flat", "value": 20 }
+      ]
+    },
+    {
+      "id": "weapon-blade-tempo",
+      "name": "Cadência da Lâmina",
+      "branch": "weapon_mastery",
+      "type": "passive",
+      "weaponClass": "one_handed_sword",
+      "cost": 2,
+      "prerequisites": ["weapon-sword-1h"],
+      "position": { "x": -220, "y": -520 },
+      "iconAssetId": "ui-icon-branch-weapon",
+      "description": "Acertar o 3º hit do combo leve concede +12% ATK por 4s (acumula até 2x).",
+      "modifiers": [
+        { "stat": "atkPercent", "mode": "percent", "value": 0.12 },
+        { "stat": "maxStaminaFlat", "mode": "flat", "value": 15 }
+      ]
+    },
+    {
+      "id": "weapon-piercing-point",
+      "name": "Ponto de Ruptura",
+      "branch": "weapon_mastery",
+      "type": "passive",
+      "cost": 2,
+      "prerequisites": ["weapon-rapier", "weapon-spear"],
+      "position": { "x": -820, "y": -430 },
+      "iconAssetId": "ui-icon-branch-weapon",
+      "description": "Ataques perfurantes ignoram 20% da DEF do alvo.",
+      "modifiers": [
+        { "stat": "armorPenPercent", "mode": "percent", "value": 0.2 },
+        { "stat": "critRateBonus", "mode": "flat", "value": 0.06 }
+      ]
+    },
+    {
+      "id": "weapon-iron-cleave",
+      "name": "Fio Esmagador",
+      "branch": "weapon_mastery",
+      "type": "passive",
+      "cost": 2,
+      "prerequisites": ["weapon-greatsword-2h", "weapon-battleaxe"],
+      "position": { "x": -820, "y": -230 },
+      "iconAssetId": "ui-icon-branch-weapon",
+      "description": "Ataques pesados carregados aplicam +40% PoiseDamage e Hyper Armor de 250ms.",
+      "modifiers": [
+        { "stat": "poiseDamagePercent", "mode": "percent", "value": 0.4 },
+        { "stat": "maxHpFlat", "mode": "flat", "value": 35 }
+      ]
+    },
+    {
+      "id": "weapon-bulwark-bash",
+      "name": "Golpe de Broquel",
+      "branch": "weapon_mastery",
+      "type": "active",
+      "weaponClass": "shield",
+      "cost": 2,
+      "prerequisites": ["weapon-shield"],
+      "spCost": 18,
+      "cooldownMs": 7000,
+      "position": { "x": -620, "y": -520 },
+      "iconAssetId": "ui-icon-branch-weapon",
+      "description": "Investida curta com escudo (65px) causando 1.3x ATK e 75 PoiseDamage; cancela telegraphs âmbar.",
+      "modifiers": [
+        { "stat": "defPercent", "mode": "percent", "value": 0.1 },
+        { "stat": "poiseDamagePercent", "mode": "percent", "value": 0.15 }
+      ]
+    },
+    {
+      "id": "weapon-dual-blades",
+      "name": "Empunhadura Dupla",
+      "branch": "weapon_mastery",
+      "type": "keystone",
+      "weaponClass": "dual_blades",
+      "cost": 4,
+      "prerequisites": ["weapon-blade-tempo", "passive-parry-surge"],
+      "position": { "x": 0, "y": -640 },
+      "iconAssetId": "ui-icon-branch-weapon",
+      "description": "[SECRETA] Permite empunhar 2 Espadas 1M simultaneamente (+30% ATK, +10% CritRate, +10% MoveSpeed). Desativa Escudo.",
+      "modifiers": [
+        { "stat": "dualBladesEnabled", "mode": "special", "value": 1 },
+        { "stat": "atkPercent", "mode": "percent", "value": 0.3 },
+        { "stat": "critRateBonus", "mode": "flat", "value": 0.1 },
+        { "stat": "moveSpeedPercent", "mode": "percent", "value": 0.1 }
+      ]
+    },
+
+    {
+      "id": "skill-slant",
+      "name": "Corte Oblíquo (Slant)",
+      "branch": "combat_arts",
+      "type": "active",
+      "weaponClass": "one_handed_sword",
+      "cost": 1,
+      "prerequisites": [],
+      "spCost": 16,
+      "cooldownMs": 4000,
+      "position": { "x": 220, "y": -160 },
+      "iconAssetId": "ui-icon-branch-skill",
+      "description": "Aura Ciano. Corte diagonal veloz (1.85x ATK, 35 PoiseDmg). Recovery: 260ms.",
+      "modifiers": [
+        { "stat": "skillDamagePercent", "mode": "percent", "value": 0.05 }
+      ]
+    },
+    {
+      "id": "skill-horizontal-square",
+      "name": "Quadrado Horizontal",
+      "branch": "combat_arts",
+      "type": "active",
+      "weaponClass": "one_handed_sword",
+      "cost": 2,
+      "prerequisites": ["skill-slant"],
+      "spCost": 28,
+      "cooldownMs": 8000,
+      "position": { "x": 420, "y": -160 },
+      "iconAssetId": "ui-icon-branch-skill",
+      "description": "Aura Dourada. Combo de 4 cortes em losango (2.88x ATK total). Recovery: 340ms.",
+      "modifiers": [
+        { "stat": "skillDamagePercent", "mode": "percent", "value": 0.08 },
+        { "stat": "maxSpFlat", "mode": "flat", "value": 12 }
+      ]
+    },
+    {
+      "id": "skill-sonic-leap",
+      "name": "Salto Sônico (Sonic Leap)",
+      "branch": "combat_arts",
+      "type": "active",
+      "weaponClass": "one_handed_sword",
+      "cost": 2,
+      "prerequisites": ["skill-slant"],
+      "spCost": 26,
+      "cooldownMs": 7000,
+      "position": { "x": 220, "y": -340 },
+      "iconAssetId": "ui-icon-branch-skill",
+      "description": "Aura Ciano. Salto de 160px seguido de corte descendente em área (2.35x ATK, 60 PoiseDmg). Recovery: 320ms.",
+      "modifiers": [
+        { "stat": "skillDamagePercent", "mode": "percent", "value": 0.08 }
+      ]
+    },
+    {
+      "id": "skill-vorpal-strike",
+      "name": "Estocada Vorpal (Vorpal Strike)",
+      "branch": "combat_arts",
+      "type": "active",
+      "weaponClass": "one_handed_sword",
+      "cost": 2,
+      "prerequisites": ["skill-sonic-leap"],
+      "spCost": 32,
+      "cooldownMs": 9000,
+      "position": { "x": 220, "y": -520 },
+      "iconAssetId": "ui-icon-branch-skill",
+      "description": "Aura Carmesim. Estocada linear de 190px (2.90x ATK, 85 PoiseDmg, ignora 30% DEF). Recovery: 420ms.",
+      "modifiers": [
+        { "stat": "skillDamagePercent", "mode": "percent", "value": 0.12 },
+        { "stat": "armorPenPercent", "mode": "percent", "value": 0.08 }
+      ]
+    },
+    {
+      "id": "skill-linear-thrust",
+      "name": "Estocada Linear (Linear)",
+      "branch": "combat_arts",
+      "type": "active",
+      "weaponClass": "rapier",
+      "cost": 1,
+      "prerequisites": ["weapon-rapier"],
+      "spCost": 15,
+      "cooldownMs": 3500,
+      "position": { "x": 420, "y": -340 },
+      "iconAssetId": "ui-icon-branch-skill",
+      "description": "Aura Ciano. Estocada instantânea de 120px (1.75x ATK, +25% CritRate). Recovery: 250ms.",
+      "modifiers": [
+        { "stat": "critRateBonus", "mode": "flat", "value": 0.04 }
+      ]
+    },
+    {
+      "id": "skill-star-splash",
+      "name": "Rajada Estelar (Star Splash)",
+      "branch": "combat_arts",
+      "type": "active",
+      "weaponClass": "rapier",
+      "cost": 3,
+      "prerequisites": ["skill-linear-thrust"],
+      "spCost": 34,
+      "cooldownMs": 10000,
+      "position": { "x": 620, "y": -340 },
+      "iconAssetId": "ui-icon-branch-skill",
+      "description": "Aura Ciano. 6 estocadas ultrarrápidas em cone curto (3.30x ATK total). Recovery: 390ms.",
+      "modifiers": [
+        { "stat": "skillDamagePercent", "mode": "percent", "value": 0.1 },
+        { "stat": "critMultBonus", "mode": "flat", "value": 0.12 }
+      ]
+    },
+    {
+      "id": "skill-avalanche",
+      "name": "Avalanche de Ferro",
+      "branch": "combat_arts",
+      "type": "active",
+      "weaponClass": "two_handed_sword",
+      "cost": 2,
+      "prerequisites": ["weapon-greatsword-2h"],
+      "spCost": 30,
+      "cooldownMs": 9000,
+      "position": { "x": 420, "y": -520 },
+      "iconAssetId": "ui-icon-branch-skill",
+      "description": "Aura Carmesim. Golpe vertical que cria fissura frontal de 110px (2.60x ATK, 110 PoiseDmg, quebra guarda). Recovery: 440ms.",
+      "modifiers": [
+        { "stat": "poiseDamagePercent", "mode": "percent", "value": 0.15 }
+      ]
+    },
+    {
+      "id": "skill-whirlwind-arc",
+      "name": "Arco Ciclone",
+      "branch": "combat_arts",
+      "type": "active",
+      "cost": 2,
+      "prerequisites": ["skill-horizontal-square"],
+      "spCost": 26,
+      "cooldownMs": 7500,
+      "position": { "x": 620, "y": -160 },
+      "iconAssetId": "ui-icon-branch-skill",
+      "description": "Aura Dourada. Giro 360° em raio de 95px (2.10x ATK em todos os inimigos próximos, empurrão leve). Recovery: 330ms.",
+      "modifiers": [
+        { "stat": "skillDamagePercent", "mode": "percent", "value": 0.08 },
+        { "stat": "moveSpeedPercent", "mode": "percent", "value": 0.04 }
+      ]
+    },
+    {
+      "id": "skill-phantom-step",
+      "name": "Corte Fantasma",
+      "branch": "combat_arts",
+      "type": "active",
+      "weaponClass": "daggers",
+      "cost": 2,
+      "prerequisites": ["weapon-daggers"],
+      "spCost": 24,
+      "cooldownMs": 8000,
+      "position": { "x": 820, "y": -260 },
+      "iconAssetId": "ui-icon-branch-skill",
+      "description": "Aura Ciano. Teleporta 110px atrás do alvo mais próximo e desfere corte duplo (2.20x ATK, garante Backstab). Recovery: 270ms.",
+      "modifiers": [
+        { "stat": "critRateBonus", "mode": "flat", "value": 0.05 },
+        { "stat": "moveSpeedPercent", "mode": "percent", "value": 0.05 }
+      ]
+    },
+    {
+      "id": "skill-piercing-lance",
+      "name": "Lança Perfurante",
+      "branch": "combat_arts",
+      "type": "active",
+      "weaponClass": "spear",
+      "cost": 2,
+      "prerequisites": ["weapon-spear"],
+      "spCost": 28,
+      "cooldownMs": 8000,
+      "position": { "x": 820, "y": -460 },
+      "iconAssetId": "ui-icon-branch-skill",
+      "description": "Aura Dourada. Investida perfurante que atravessa até 3 inimigos em linha de 180px (2.40x ATK). Recovery: 360ms.",
+      "modifiers": [
+        { "stat": "armorPenPercent", "mode": "percent", "value": 0.1 }
+      ]
+    },
+    {
+      "id": "skill-crimson-cleaver",
+      "name": "Fendedor Carmesim",
+      "branch": "combat_arts",
+      "type": "active",
+      "weaponClass": "axe",
+      "cost": 3,
+      "prerequisites": ["skill-avalanche", "weapon-battleaxe"],
+      "spCost": 36,
+      "cooldownMs": 11000,
+      "position": { "x": 620, "y": -520 },
+      "iconAssetId": "ui-icon-branch-skill",
+      "description": "Aura Carmesim. Corte brutal em arco 180° (3.10x ATK, +40% dano se o alvo estiver Staggered). Recovery: 450ms.",
+      "modifiers": [
+        { "stat": "skillDamagePercent", "mode": "percent", "value": 0.12 },
+        { "stat": "poiseDamagePercent", "mode": "percent", "value": 0.2 }
+      ]
+    },
+    {
+      "id": "skill-starburst-tempest",
+      "name": "Tempestade Estelar",
+      "branch": "combat_arts",
+      "type": "keystone",
+      "weaponClass": "dual_blades",
+      "cost": 4,
+      "prerequisites": ["weapon-dual-blades", "skill-vorpal-strike"],
+      "spCost": 65,
+      "cooldownMs": 22000,
+      "position": { "x": 220, "y": -700 },
+      "iconAssetId": "ui-icon-branch-skill",
+      "description": "[ULTIMATE] Aura Ciano/Dourada. Sequência icônica de 12 golpes encadeados em alta velocidade (5.40x ATK, Hyper Armor parcial).",
+      "modifiers": [
+        { "stat": "skillDamagePercent", "mode": "percent", "value": 0.2 },
+        { "stat": "maxSpFlat", "mode": "flat", "value": 25 }
+      ]
+    },
+
+    {
+      "id": "surv-trap-sense",
+      "name": "Sentido de Armadilhas",
+      "branch": "survival_exploration",
+      "type": "passive",
+      "cost": 1,
+      "prerequisites": [],
+      "position": { "x": -220, "y": 160 },
+      "iconAssetId": "ui-icon-branch-survival",
+      "description": "Destaca placas de pressão, espinhos e paredes secretas com contorno âmbar a até 180px. +20 MaxHP.",
+      "modifiers": [
+        { "stat": "maxHpFlat", "mode": "flat", "value": 20 }
+      ]
+    },
+    {
+      "id": "surv-enemy-scan",
+      "name": "Análise de Batalha",
+      "branch": "survival_exploration",
+      "type": "active",
+      "cost": 1,
+      "prerequisites": [],
+      "spCost": 10,
+      "cooldownMs": 12000,
+      "position": { "x": -420, "y": 160 },
+      "iconAssetId": "ui-icon-branch-survival",
+      "description": "Revela HP exato, Poise restante, fraquezas e próximo ataque de inimigos na tela por 20s. +15 MaxSP.",
+      "modifiers": [
+        { "stat": "maxSpFlat", "mode": "flat", "value": 15 }
+      ]
+    },
+    {
+      "id": "surv-quiet-step",
+      "name": "Passos Silenciosos",
+      "branch": "survival_exploration",
+      "type": "passive",
+      "cost": 1,
+      "prerequisites": [],
+      "position": { "x": -220, "y": 340 },
+      "iconAssetId": "ui-icon-branch-survival",
+      "description": "Reduz raio de detecção dos inimigos em 35%; primeiro golpe fora de combate causa +30% dano. +6% MoveSpeed.",
+      "modifiers": [
+        { "stat": "moveSpeedPercent", "mode": "percent", "value": 0.06 },
+        { "stat": "maxStaminaFlat", "mode": "flat", "value": 15 }
+      ]
+    },
+    {
+      "id": "surv-crystal-affinity",
+      "name": "Afinidade Cristalina",
+      "branch": "survival_exploration",
+      "type": "passive",
+      "cost": 1,
+      "prerequisites": [],
+      "position": { "x": -420, "y": 340 },
+      "iconAssetId": "ui-icon-branch-survival",
+      "description": "Cristais de Cura restauram +25% HP adicional; cooldown de cristais reduzido em 20%. +30 MaxHP.",
+      "modifiers": [
+        { "stat": "maxHpFlat", "mode": "flat", "value": 30 }
+      ]
+    },
+    {
+      "id": "surv-alchemy-basics",
+      "name": "Alquimia de Campo",
+      "branch": "survival_exploration",
+      "type": "mastery",
+      "cost": 2,
+      "prerequisites": ["surv-crystal-affinity"],
+      "position": { "x": -620, "y": 340 },
+      "iconAssetId": "ui-icon-branch-survival",
+      "description": "Permite sintetizar Cristais de Cura e Antídoto na Cidade Segura com 30% de desconto. +8% MaxHP.",
+      "modifiers": [
+        { "stat": "maxHpPercent", "mode": "percent", "value": 0.08 }
+      ]
+    },
+    {
+      "id": "surv-forging-basics",
+      "name": "Forja de Ferroluz",
+      "branch": "survival_exploration",
+      "type": "mastery",
+      "cost": 2,
+      "prerequisites": [],
+      "position": { "x": -620, "y": 160 },
+      "iconAssetId": "ui-icon-branch-survival",
+      "description": "Libera refino de armas/armaduras até +5 na bigorna da Cidade Segura (+8% atributo por nível). +8% DEF.",
+      "modifiers": [
+        { "stat": "defPercent", "mode": "percent", "value": 0.08 },
+        { "stat": "atkPercent", "mode": "percent", "value": 0.05 }
+      ]
+    },
+    {
+      "id": "surv-master-smith",
+      "name": "Mestre Forjador",
+      "branch": "survival_exploration",
+      "type": "mastery",
+      "cost": 3,
+      "prerequisites": ["surv-forging-basics"],
+      "position": { "x": -820, "y": 160 },
+      "iconAssetId": "ui-icon-branch-survival",
+      "description": "Libera refino até +10 e garante +15% de chance de criar afixo bônus ao forjar equipamentos raros. +12% ATK e +12% DEF.",
+      "modifiers": [
+        { "stat": "atkPercent", "mode": "percent", "value": 0.12 },
+        { "stat": "defPercent", "mode": "percent", "value": 0.12 }
+      ]
+    },
+    {
+      "id": "surv-ambush-evasion",
+      "name": "Instinto de Emboscada",
+      "branch": "survival_exploration",
+      "type": "passive",
+      "cost": 2,
+      "prerequisites": ["surv-trap-sense"],
+      "position": { "x": -220, "y": 520 },
+      "iconAssetId": "ui-icon-branch-survival",
+      "description": "Reduz em 50% o dano de armadilhas e concede +8% MoveSpeed e +25 MaxStamina.",
+      "modifiers": [
+        { "stat": "moveSpeedPercent", "mode": "percent", "value": 0.08 },
+        { "stat": "maxStaminaFlat", "mode": "flat", "value": 25 }
+      ]
+    },
+    {
+      "id": "surv-treasure-hunter",
+      "name": "Olho de Coletor",
+      "branch": "survival_exploration",
+      "type": "passive",
+      "cost": 2,
+      "prerequisites": ["surv-trap-sense", "surv-enemy-scan"],
+      "position": { "x": -420, "y": 520 },
+      "iconAssetId": "ui-icon-branch-survival",
+      "description": "+20% Col obtido de inimigos e +15% chance de drop de itens Incomuns/Raros. +5% CritRate.",
+      "modifiers": [
+        { "stat": "critRateBonus", "mode": "flat", "value": 0.05 }
+      ]
+    },
+    {
+      "id": "surv-field-triage",
+      "name": "Triagem de Emergência",
+      "branch": "survival_exploration",
+      "type": "active",
+      "cost": 2,
+      "prerequisites": ["surv-alchemy-basics"],
+      "spCost": 25,
+      "cooldownMs": 25000,
+      "position": { "x": -820, "y": 340 },
+      "iconAssetId": "ui-icon-branch-survival",
+      "description": "Canaliza 0.8s para remover Sangramento/Veneno e regenerar 20% do MaxHP ao longo de 6s. +45 MaxHP.",
+      "modifiers": [
+        { "stat": "maxHpFlat", "mode": "flat", "value": 45 }
+      ]
+    },
+    {
+      "id": "surv-shadow-cloak",
+      "name": "Manto de Sombras",
+      "branch": "survival_exploration",
+      "type": "active",
+      "cost": 3,
+      "prerequisites": ["surv-quiet-step"],
+      "spCost": 28,
+      "cooldownMs": 18000,
+      "position": { "x": -620, "y": 520 },
+      "iconAssetId": "ui-icon-branch-survival",
+      "description": "Fica semi-invisível por 4.5s (+20% MoveSpeed). Atacar quebra o efeito garantindo Crítico. +10% MoveSpeed e +8% CritRate.",
+      "modifiers": [
+        { "stat": "moveSpeedPercent", "mode": "percent", "value": 0.1 },
+        { "stat": "critRateBonus", "mode": "flat", "value": 0.08 }
+      ]
+    },
+    {
+      "id": "surv-weakpoint-eye",
+      "name": "Olho de Ponto Fraco",
+      "branch": "survival_exploration",
+      "type": "passive",
+      "cost": 3,
+      "prerequisites": ["surv-enemy-scan", "surv-treasure-hunter"],
+      "position": { "x": -820, "y": 520 },
+      "iconAssetId": "ui-icon-branch-survival",
+      "description": "Inimigos escaneados sofrem +15% de dano Crítico e +20% de PoiseDamage.",
+      "modifiers": [
+        { "stat": "critMultBonus", "mode": "flat", "value": 0.15 },
+        { "stat": "poiseDamagePercent", "mode": "percent", "value": 0.2 }
+      ]
+    },
+
+    {
+      "id": "passive-parry-surge",
+      "name": "Fluxo de Parry",
+      "branch": "passives_synergies",
+      "type": "passive",
+      "cost": 1,
+      "prerequisites": [],
+      "position": { "x": 220, "y": 160 },
+      "iconAssetId": "ui-icon-branch-passive",
+      "description": "Parry Perfeito restaura +35 Stamina e +10 SP extras (total +25 SP).",
+      "modifiers": [
+        { "stat": "parryStaminaRecover", "mode": "flat", "value": 35 },
+        { "stat": "parrySpBonus", "mode": "flat", "value": 10 }
+      ]
+    },
+    {
+      "id": "passive-bleed-edge",
+      "name": "Lâmina Serrilhada",
+      "branch": "passives_synergies",
+      "type": "passive",
+      "cost": 1,
+      "prerequisites": [],
+      "position": { "x": 420, "y": 160 },
+      "iconAssetId": "ui-icon-branch-passive",
+      "description": "Acertos Críticos e Sword Skills aplicam 1 acúmulo de Sangramento (8% ATK/s por 5s, acumula até 5x).",
+      "modifiers": [
+        { "stat": "bleedOnCrit", "mode": "special", "value": 1 },
+        { "stat": "critRateBonus", "mode": "flat", "value": 0.04 }
+      ]
+    },
+    {
+      "id": "passive-crimson-resolve",
+      "name": "Fúria da Linha de Frente",
+      "branch": "passives_synergies",
+      "type": "passive",
+      "cost": 2,
+      "prerequisites": [],
+      "position": { "x": 220, "y": 340 },
+      "iconAssetId": "ui-icon-branch-passive",
+      "description": "Abaixo de 35% HP, ganha +22% ATK, +15% CritRate e +12% MoveSpeed.",
+      "modifiers": [
+        { "stat": "lowHpDamageBonus", "mode": "percent", "value": 0.22, "condition": "hp < 35%" },
+        { "stat": "lowHpCritRateBonus", "mode": "flat", "value": 0.15, "condition": "hp < 35%" },
+        { "stat": "lowHpMoveSpeedBonus", "mode": "percent", "value": 0.12, "condition": "hp < 35%" }
+      ]
+    },
+    {
+      "id": "passive-outnumbered",
+      "name": "Postura de Cerco",
+      "branch": "passives_synergies",
+      "type": "passive",
+      "cost": 2,
+      "prerequisites": [],
+      "position": { "x": 420, "y": 340 },
+      "iconAssetId": "ui-icon-branch-passive",
+      "description": "Quando há 2+ inimigos a menos de 140px, ganha +18% DEF e +15% dano em ataques de área.",
+      "modifiers": [
+        { "stat": "multiEnemyDefBonus", "mode": "percent", "value": 0.18, "condition": "nearbyEnemies >= 2" },
+        { "stat": "multiEnemyDamageBonus", "mode": "percent", "value": 0.15, "condition": "nearbyEnemies >= 2" }
+      ]
+    },
+    {
+      "id": "passive-riposte-mastery",
+      "name": "Contra-Ataque Letal",
+      "branch": "passives_synergies",
+      "type": "passive",
+      "cost": 2,
+      "prerequisites": ["passive-parry-surge"],
+      "position": { "x": 220, "y": 520 },
+      "iconAssetId": "ui-icon-branch-passive",
+      "description": "Multiplicador do estado Exposto pós-Parry sobe de 2.2x para 2.6x e dura +0.4s (total 2.2s).",
+      "modifiers": [
+        { "stat": "exposeMultBonus", "mode": "flat", "value": 0.4 },
+        { "stat": "exposeDurationBonusMs", "mode": "flat", "value": 400 }
+      ]
+    },
+    {
+      "id": "passive-hemorrhage",
+      "name": "Hemorragia Crítica",
+      "branch": "passives_synergies",
+      "type": "passive",
+      "cost": 2,
+      "prerequisites": ["passive-bleed-edge"],
+      "position": { "x": 620, "y": 340 },
+      "iconAssetId": "ui-icon-branch-passive",
+      "description": "Ao atingir 5 acúmulos de Sangramento, causa explosão instantânea de 1.8x ATK ignorando armadura e consome os acúmulos.",
+      "modifiers": [
+        { "stat": "hemorrhageBurstMult", "mode": "special", "value": 1.8 }
+      ]
+    },
+    {
+      "id": "passive-skill-connect",
+      "name": "Skill Connect",
+      "branch": "passives_synergies",
+      "type": "keystone",
+      "cost": 3,
+      "prerequisites": ["skill-horizontal-square", "passive-parry-surge"],
+      "position": { "x": 420, "y": 20 },
+      "iconAssetId": "ui-icon-branch-passive",
+      "description": "[SINERGIA] Permite cancelar os últimos 180ms do Post-Motion Lock de uma Sword Skill ativando outra Sword Skill diferente (+15% dano na 2ª skill).",
+      "modifiers": [
+        { "stat": "skillConnectEnabled", "mode": "special", "value": 1 },
+        { "stat": "skillDamagePercent", "mode": "percent", "value": 0.1 }
+      ]
+    },
+    {
+      "id": "passive-evasive-focus",
+      "name": "Reflexo de Esquiva",
+      "branch": "passives_synergies",
+      "type": "passive",
+      "cost": 2,
+      "prerequisites": [],
+      "position": { "x": 620, "y": 160 },
+      "iconAssetId": "ui-icon-branch-passive",
+      "description": "Esquivar perfeitamente (i-frame atravessando golpe inimigo) restaura 12 SP e concede +20% ATK no próximo ataque em 2s.",
+      "modifiers": [
+        { "stat": "evasiveFocusSpGain", "mode": "flat", "value": 12 },
+        { "stat": "evasiveFocusAtkBonus", "mode": "percent", "value": 0.2 }
+      ]
+    },
+    {
+      "id": "passive-iron-will",
+      "name": "Vontade de Sobreviver",
+      "branch": "passives_synergies",
+      "type": "keystone",
+      "cost": 3,
+      "prerequisites": ["passive-crimson-resolve"],
+      "position": { "x": 420, "y": 520 },
+      "iconAssetId": "ui-icon-branch-passive",
+      "description": "Uma vez por incursão na dungeon, ao receber dano fatal, sobrevive com 1 HP e 1.0s de invulnerabilidade.",
+      "modifiers": [
+        { "stat": "ironWillEnabled", "mode": "special", "value": 1 },
+        { "stat": "maxHpFlat", "mode": "flat", "value": 40 }
+      ]
+    },
+    {
+      "id": "passive-poise-breaker",
+      "name": "Quebrador de Postura",
+      "branch": "passives_synergies",
+      "type": "passive",
+      "cost": 2,
+      "prerequisites": ["passive-outnumbered"],
+      "position": { "x": 620, "y": 520 },
+      "iconAssetId": "ui-icon-branch-passive",
+      "description": "Causar Stagger em um inimigo restaura 25 Stamina e reduz os cooldowns de Sword Skills em 1.5s.",
+      "modifiers": [
+        { "stat": "staggerStaminaRecover", "mode": "flat", "value": 25 },
+        { "stat": "staggerCooldownReduceMs", "mode": "flat", "value": 1500 },
+        { "stat": "poiseDamagePercent", "mode": "percent", "value": 0.15 }
+      ]
+    },
+    {
+      "id": "passive-battle-trance",
+      "name": "Transe de Batalha",
+      "branch": "passives_synergies",
+      "type": "passive",
+      "cost": 3,
+      "prerequisites": ["passive-evasive-focus", "passive-riposte-mastery"],
+      "position": { "x": 820, "y": 260 },
+      "iconAssetId": "ui-icon-branch-passive",
+      "description": "Cada 3 ataques consecutivos sem sofrer dano concedem +6% velocidade de ataque e +6% CritMult (máx. 4 acúmulos).",
+      "modifiers": [
+        { "stat": "critMultBonus", "mode": "flat", "value": 0.18 },
+        { "stat": "moveSpeedPercent", "mode": "percent", "value": 0.06 }
+      ]
+    },
+    {
+      "id": "passive-last-attacker",
+      "name": "Espírito do Last Attack",
+      "branch": "passives_synergies",
+      "type": "passive",
+      "cost": 3,
+      "prerequisites": ["passive-poise-breaker", "passive-hemorrhage"],
+      "position": { "x": 820, "y": 460 },
+      "iconAssetId": "ui-icon-branch-passive",
+      "description": "Causa +25% de dano contra inimigos ou barras de Chefe abaixo de 25% HP.",
+      "modifiers": [
+        { "stat": "lastAttackerDamageBonus", "mode": "percent", "value": 0.25, "condition": "targetHp < 25%" },
+        { "stat": "atkPercent", "mode": "percent", "value": 0.08 }
+      ]
+    }
+  ]
 }

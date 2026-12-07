@@ -1,0 +1,63 @@
+{
+  "id": "hero-swordsman-dodge",
+  "name": "Hero Swordsman (Dodge)",
+  "image": "hero-swordsman-dodge.spritesheet.png",
+  "size": {
+    "w": 320,
+    "h": 64
+  },
+  "frameSize": {
+    "w": 64,
+    "h": 64
+  },
+  "fps": 18,
+  "totalFrames": 5,
+  "pixelArt": false,
+  "frames": [
+    {
+      "index": 0,
+      "name": "hero-swordsman-dodge_000",
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "durationMs": 56
+    },
+    {
+      "index": 1,
+      "name": "hero-swordsman-dodge_001",
+      "x": 64,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "durationMs": 56
+    },
+    {
+      "index": 2,
+      "name": "hero-swordsman-dodge_002",
+      "x": 128,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "durationMs": 56
+    },
+    {
+      "index": 3,
+      "name": "hero-swordsman-dodge_003",
+      "x": 192,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "durationMs": 56
+    },
+    {
+      "index": 4,
+      "name": "hero-swordsman-dodge_004",
+      "x": 256,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "durationMs": 56
+    }
+  ]
+}

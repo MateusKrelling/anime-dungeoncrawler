@@ -1,3 +1,5 @@
+import type { AggregatedSkillBonuses, SkillBuildState } from '@/game/systems/SkillTreeEngine';
+
 export interface SkillSlotHudState {
   id: string;
   key: string;
@@ -34,11 +36,18 @@ export interface CombatOutcomePayload {
   enemiesDefeated: number;
 }
 
+export interface BuildChangedPayload {
+  state: SkillBuildState;
+  bonuses: AggregatedSkillBonuses;
+}
+
 export interface GameEventMap {
   'assets:loaded': { count: number };
   'player:stats-changed': { hp: number; maxHp: number; stamina: number; maxStamina: number; sp: number; maxSp: number };
   'boss:entered': { bossId: string; name: string; title: string; totalBars: number };
   'ui:notification': { message: string; tone: 'info' | 'warning' | 'danger' | 'loot' };
+  'ui:toggle-skill-tree': { open?: boolean };
+  'build:changed': BuildChangedPayload;
   'combat:hud-update': CombatHudUpdatePayload;
   'combat:skill-cooldown': { skills: SkillSlotHudState[] };
   'combat:parry-flash': { spGained: number; targetName: string };

@@ -1,0 +1,72 @@
+{
+  "id": "vfx-parry-spark",
+  "name": "Perfect Parry Spark",
+  "image": "vfx-parry-spark.spritesheet.png",
+  "size": {
+    "w": 576,
+    "h": 96
+  },
+  "frameSize": {
+    "w": 96,
+    "h": 96
+  },
+  "fps": 24,
+  "totalFrames": 6,
+  "pixelArt": false,
+  "frames": [
+    {
+      "index": 0,
+      "name": "vfx-parry-spark_000",
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "durationMs": 42
+    },
+    {
+      "index": 1,
+      "name": "vfx-parry-spark_001",
+      "x": 96,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "durationMs": 42
+    },
+    {
+      "index": 2,
+      "name": "vfx-parry-spark_002",
+      "x": 192,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "durationMs": 42
+    },
+    {
+      "index": 3,
+      "name": "vfx-parry-spark_003",
+      "x": 288,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "durationMs": 42
+    },
+    {
+      "index": 4,
+      "name": "vfx-parry-spark_004",
+      "x": 384,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "durationMs": 42
+    },
+    {
+      "index": 5,
+      "name": "vfx-parry-spark_005",
+      "x": 480,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "durationMs": 42
+    }
+  ]
+}

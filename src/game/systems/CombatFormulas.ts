@@ -56,6 +56,10 @@ export interface DerivedStatOptions {
   armorPoise?: number;
   passiveCritBonus?: number;
   passiveCritMultBonus?: number;
+  atkPercentBonus?: number;
+  defPercentBonus?: number;
+  maxHpPercentBonus?: number;
+  moveSpeedPercentBonus?: number;
 }
 
 export interface DamageCalcParams {
@@ -66,11 +70,15 @@ export interface DamageCalcParams {
   motionValue: number;
   skillPowerBonus?: number;
   basePoiseDamage?: number;
+  poiseDamageMultiplier?: number;
   targetDef: number;
+  armorPenPercent?: number;
   targetCurrentPoise?: number;
   isExposed?: boolean;
+  exposeMultiplier?: number;
   isStaggered?: boolean;
   isBlocking?: boolean;
+  blockDamageMultiplier?: number;
   isParried?: boolean;
   isGuardBroken?: boolean;
   isUnblockable?: boolean;
@@ -78,7 +86,7 @@ export interface DamageCalcParams {
 }
 
 /**
- * Calcula os atributos derivados a partir dos atributos base e equipamento.
+ * Calcula os atributos derivados a partir dos atributos base, equipamento e bônus de habilidades.
  * Defaults correspondem ao Jogador Nv. 1 com Espada de Ferro do Novato (ATK 24)
  * e Túnica de Couro Reforçado (DEF 18, Poise +10) conforme GDD Seção 2.2/2.3.
  */
@@ -97,20 +105,29 @@ export function computeDerivedStats(
   const armorPoise = options.armorPoise ?? 10;
   const passiveCritBonus = options.passiveCritBonus ?? 0;
   const passiveCritMultBonus = options.passiveCritMultBonus ?? 0;
+  const atkPercentBonus = options.atkPercentBonus ?? 0;
+  const defPercentBonus = options.defPercentBonus ?? 0;
+  const maxHpPercentBonus = options.maxHpPercentBonus ?? 0;
+  const moveSpeedPercentBonus = options.moveSpeedPercentBonus ?? 0;
 
-  const maxHp = Math.floor(120 + attrs.vit * 18 + level * 12 + equipHp);
+  const baseMaxHp = 120 + attrs.vit * 18 + level * 12 + equipHp;
+  const maxHp = Math.floor(baseMaxHp * (1 + maxHpPercentBonus));
   const maxStamina = Math.floor(80 + attrs.agi * 4 + attrs.vit * 2 + equipStamina);
   const maxSp = Math.floor(60 + attrs.foc * 6 + level * 4 + equipSp);
 
   const weaponStatBonus = attrs.str * weaponStrScale + attrs.dex * weaponDexScale;
-  const atk = Math.floor(weaponBaseAtk + weaponStatBonus * 1.8 + level * 1.5);
-  const def = Math.floor(attrs.res * 2.0 + attrs.vit * 0.5 + armorTotalDef);
+  const baseAtk = weaponBaseAtk + weaponStatBonus * 1.8 + level * 1.5;
+  const atk = Math.floor(baseAtk * (1 + atkPercentBonus));
+  const baseDef = attrs.res * 2.0 + attrs.vit * 0.5 + armorTotalDef;
+  const def = Math.floor(baseDef * (1 + defPercentBonus));
 
-  const critRate = Math.min(0.65, 0.05 + attrs.dex * 0.008 + passiveCritBonus);
+  const baseCritRate = Math.min(0.65, 0.05 + attrs.dex * 0.008);
+  const critRate = Math.min(0.85, baseCritRate + passiveCritBonus);
   const critMult = 1.5 + attrs.dex * 0.006 + passiveCritMultBonus;
 
   const maxPoise = Math.floor(40 + attrs.vit * 2.5 + armorPoise);
-  const moveSpeed = Math.min(310, 195 + attrs.agi * 2.2);
+  const baseMoveSpeed = Math.min(310, 195 + attrs.agi * 2.2);
+  const moveSpeed = Math.min(380, baseMoveSpeed * (1 + moveSpeedPercentBonus));
 
   return {
     maxHp,
@@ -177,11 +194,15 @@ export function calculateDamage(params: DamageCalcParams): DamageResult {
     motionValue,
     skillPowerBonus = 0,
     basePoiseDamage = 0,
+    poiseDamageMultiplier = 1,
     targetDef,
+    armorPenPercent = 0,
     targetCurrentPoise,
     isExposed = false,
+    exposeMultiplier = EXPOSED_MULTIPLIER,
     isStaggered = false,
     isBlocking = false,
+    blockDamageMultiplier = BLOCK_DAMAGE_MULTIPLIER,
     isParried = false,
     isGuardBroken = false,
     isUnblockable = false,
@@ -201,14 +222,15 @@ export function calculateDamage(params: DamageCalcParams): DamageResult {
   }
 
   const rawDamage = attackerAtk * motionValue * (1 + skillPowerBonus);
-  const mitigation = computeArmorMitigation(targetDef);
+  const effectiveDef = Math.max(0, targetDef * (1 - Math.min(0.75, Math.max(0, armorPenPercent))));
+  const mitigation = computeArmorMitigation(effectiveDef);
 
   const isCrit = rng() < attackerCritRate;
   const critFactor = isCrit ? attackerCritMult : 1.0;
-  const exposeMult = isExposed ? EXPOSED_MULTIPLIER : 1.0;
+  const exposeMult = isExposed ? exposeMultiplier : 1.0;
   const staggerMult = isStaggered ? STAGGER_MULTIPLIER : 1.0;
   const effectiveBlock = isBlocking && !isUnblockable;
-  const blockMult = effectiveBlock ? BLOCK_DAMAGE_MULTIPLIER : 1.0;
+  const blockMult = effectiveBlock ? Math.max(0.1, blockDamageMultiplier) : 1.0;
   const guardBreakMult = isGuardBroken ? GUARD_BREAK_MULTIPLIER : 1.0;
 
   // Variação natural mínima (±4%)
@@ -228,7 +250,7 @@ export function calculateDamage(params: DamageCalcParams): DamageResult {
     )
   );
 
-  const rawPoise = computePoiseDamage(basePoiseDamage, attackerStr);
+  const rawPoise = computePoiseDamage(basePoiseDamage, attackerStr) * Math.max(0, poiseDamageMultiplier);
   const poiseDamage = Math.floor(rawPoise * (effectiveBlock ? 0.35 : 1.0));
   const poiseBroken =
     targetCurrentPoise !== undefined ? targetCurrentPoise - poiseDamage <= 0 && poiseDamage > 0 : false;

@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 64" width="320" height="64">
+  <defs>
+    <!-- Translucent dark VRMMO glass backdrop -->
+    <linearGradient id="hud-glass-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" stop-opacity="0.88" />
+      <stop offset="52%" stop-color="#0c192c" stop-opacity="0.82" />
+      <stop offset="100%" stop-color="#08111f" stop-opacity="0.90" />
+    </linearGradient>
+
+    <!-- Diagonal holographic glass sheen -->
+    <linearGradient id="hud-glass-sheen" x1="0%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.18" />
+      <stop offset="32%" stop-color="#38bdf8" stop-opacity="0.05" />
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.0" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.10" />
+    </linearGradient>
+
+    <!-- Luminous cyan outer border gradient -->
+    <linearGradient id="hud-cyan-stroke" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7dd3fc" />
+      <stop offset="35%" stop-color="#38bdf8" />
+      <stop offset="75%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#7dd3fc" />
+    </linearGradient>
+
+    <!-- Recessed dark track for HP/STA/SP bars -->
+    <linearGradient id="hud-track-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#050a14" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#0f1e36" stop-opacity="0.84" />
+    </linearGradient>
+
+    <!-- Left emblem crystal gradient -->
+    <linearGradient id="hud-emblem-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.14" />
+    </linearGradient>
+
+    <!-- Subtle SAO cyan glow filter -->
+    <filter id="hud-cyan-glow" x="-10%" y="-25%" width="120%" height="150%">
+      <feGaussianBlur stdDeviation="1.6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer soft holographic aura -->
+  <polygon
+    points="14,5 314,5 304,35 282,59 6,59 6,16"
+    fill="none"
+    stroke="#38bdf8"
+    stroke-opacity="0.28"
+    stroke-width="3.2"
+    filter="url(#hud-cyan-glow)"
+  />
+
+  <!-- Main chamfered translucent glass chassis -->
+  <polygon
+    points="14,5 314,5 304,35 282,59 6,59 6,16"
+    fill="url(#hud-glass-bg)"
+    stroke="url(#hud-cyan-stroke)"
+    stroke-width="1.5"
+  />
+
+  <!-- Subtle diagonal glass reflection -->
+  <polygon
+    points="15,6 312,6 303,34 281,58 7,58 7,17"
+    fill="url(#hud-glass-sheen)"
+  />
+
+  <!-- Inner precision hairline frame -->
+  <polygon
+    points="17,8.5 309,8.5 300.5,33.5 280,55.5 9.5,55.5 9.5,18"
+    fill="none"
+    stroke="#7dd3fc"
+    stroke-opacity="0.22"
+    stroke-width="0.8"
+  />
+
+  <!-- Top & bottom technical VRMMO accent bars -->
+  <path d="M 18,4 L 96,4 L 92,6.5 L 15,6.5 Z" fill="#38bdf8" fill-opacity="0.85" />
+  <path d="M 228,4 L 311,4 L 309,6.5 L 231,6.5 Z" fill="#38bdf8" fill-opacity="0.65" />
+  <path d="M 14,58 L 78,58 L 82,60.5 L 10,60.5 Z" fill="#38bdf8" fill-opacity="0.6" />
+
+  <!-- Left Player Emblem / Level Hex Socket -->
+  <g>
+    <polygon
+      points="18,13 38,13 46,24 46,42 36,52 16,52 11,42 11,22"
+      fill="#07101f"
+      fill-opacity="0.88"
+      stroke="#38bdf8"
+      stroke-opacity="0.72"
+      stroke-width="1.2"
+    />
+    <!-- Inner Aincrad diamond sigil -->
+    <polygon
+      points="28.5,18 39,32.5 28.5,47 18,32.5"
+      fill="url(#hud-emblem-fill)"
+      stroke="#7dd3fc"
+      stroke-opacity="0.78"
+      stroke-width="1"
+    />
+    <polygon
+      points="28.5,24 34,32.5 28.5,41 23,32.5"
+      fill="#38bdf8"
+      fill-opacity="0.32"
+      stroke="#e0f2fe"
+      stroke-opacity="0.85"
+      stroke-width="0.8"
+    />
+    <circle cx="28.5" cy="32.5" r="1.8" fill="#e0f2fe" filter="url(#hud-cyan-glow)" />
+  </g>
+
+  <!-- Vertical separator ticks between emblem and bar tracks -->
+  <line x1="50" y1="12" x2="50" y2="52" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1" />
+  <rect x="49" y="13" width="2" height="6" fill="#38bdf8" fill-opacity="0.85" />
+  <rect x="49" y="45" width="2" height="6" fill="#38bdf8" fill-opacity="0.55" />
+
+  <!-- ========================================================= -->
+  <!-- COMPARTMENT 1: MAIN HP BAR TRACK (chamfered SAO geometry) -->
+  <!-- ========================================================= -->
+  <g>
+    <!-- Outer bevel socket -->
+    <polygon
+      points="58,13 302,13 295,31 54,31"
+      fill="url(#hud-track-bg)"
+      stroke="#38bdf8"
+      stroke-opacity="0.78"
+      stroke-width="1.25"
+    />
+    <!-- Inner subtle top highlight edge -->
+    <line x1="60" y1="14.5" x2="300" y2="14.5" stroke="#e0f2fe" stroke-opacity="0.28" stroke-width="0.8" />
+    <!-- Scale guide ticks -->
+    <line x1="76" y1="15" x2="73" y2="29" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1" />
+    <line x1="98" y1="15" x2="95" y2="29" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1" />
+    <line x1="120" y1="15" x2="117" y2="29" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1" />
+    <line x1="142" y1="15" x2="139" y2="29" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1" />
+    <line x1="164" y1="15" x2="161" y2="29" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1" />
+    <line x1="186" y1="15" x2="183" y2="29" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1" />
+    <line x1="208" y1="15" x2="205" y2="29" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1" />
+    <line x1="230" y1="15" x2="227" y2="29" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1" />
+    <line x1="252" y1="15" x2="249" y2="29" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1" />
+    <line x1="274" y1="15" x2="271" y2="29" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1" />
+    <!-- Micro HP indicator tag -->
+    <polygon points="56,13 69,13 66,20 55,20" fill="#38bdf8" fill-opacity="0.28" />
+    <rect x="57" y="14.5" width="2.2" height="4" fill="#7dd3fc" />
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- COMPARTMENT 2: STAMINA SUB-BAR TRACK (bottom-left)        -->
+  <!-- ========================================================= -->
+  <g>
+    <polygon
+      points="56,37 188,37 183,50 53,50"
+      fill="url(#hud-track-bg)"
+      stroke="#38bdf8"
+      stroke-opacity="0.62"
+      stroke-width="1.1"
+    />
+    <line x1="58" y1="38.4" x2="186" y2="38.4" stroke="#7dd3fc" stroke-opacity="0.22" stroke-width="0.7" />
+    <!-- Subtle stamina quadrant markers -->
+    <line x1="90" y1="38" x2="88" y2="49" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="0.9" />
+    <line x1="123" y1="38" x2="121" y2="49" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="0.9" />
+    <line x1="156" y1="38" x2="154" y2="49" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="0.9" />
+    <rect x="55" y="38.5" width="2" height="10" fill="#38bdf8" fill-opacity="0.55" />
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- COMPARTMENT 3: SP / SKILL POINTS SUB-BAR TRACK (bottom-rt)-->
+  <!-- ========================================================= -->
+  <g>
+    <polygon
+      points="195,37 291,37 281,50 190,50"
+      fill="url(#hud-track-bg)"
+      stroke="#38bdf8"
+      stroke-opacity="0.68"
+      stroke-width="1.1"
+    />
+    <line x1="197" y1="38.4" x2="289" y2="38.4" stroke="#7dd3fc" stroke-opacity="0.24" stroke-width="0.7" />
+    <line x1="224" y1="38" x2="222" y2="49" stroke="#38bdf8" stroke-opacity="0.24" stroke-width="0.9" />
+    <line x1="254" y1="38" x2="252" y2="49" stroke="#38bdf8" stroke-opacity="0.24" stroke-width="0.9" />
+    <rect x="193.5" y="38.5" width="2" height="10" fill="#7dd3fc" fill-opacity="0.65" />
+  </g>
+
+  <!-- Corner energy brackets for crisp VRMMO silhouette -->
+  <path
+    d="M 6,24 L 6,16 L 14,5 L 26,5"
+    fill="none"
+    stroke="#e0f2fe"
+    stroke-width="1.8"
+    filter="url(#hud-cyan-glow)"
+  />
+  <path
+    d="M 294,5 L 314,5 L 308,23"
+    fill="none"
+    stroke="#e0f2fe"
+    stroke-width="1.6"
+    filter="url(#hud-cyan-glow)"
+  />
+  <path
+    d="M 290,50 L 282,59 L 262,59"
+    fill="none"
+    stroke="#7dd3fc"
+    stroke-width="1.5"
+  />
+</svg>

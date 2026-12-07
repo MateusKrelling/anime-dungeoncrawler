@@ -4,6 +4,7 @@ import {
   type CombatOutcomePayload,
   type SkillSlotHudState,
 } from '@/game/events/EventBus';
+import { playerBuildStore } from '@/game/systems/PlayerBuildStore';
 
 const HUD_STYLE_ID = 'aethelgard-combat-hud-styles';
 
@@ -220,6 +221,89 @@ const HUD_CSS = `
   letter-spacing: 2px;
   color: #bae6fd;
   font-weight: 700;
+}
+
+.sao-tree-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(15, 23, 42, 0.88));
+  border: 1px solid rgba(56, 189, 248, 0.72);
+  border-right: 4px solid #38bdf8;
+  color: #e0f2fe;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  transition: background 130ms ease, transform 100ms ease, box-shadow 130ms ease;
+}
+
+.sao-tree-btn:hover {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.42), rgba(15, 23, 42, 0.92));
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+  transform: translateY(-1px);
+}
+
+.sao-tree-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #facc15;
+  color: #070b14;
+  font-size: 11px;
+  font-weight: 900;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.75);
+}
+
+.sao-toast {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  opacity: 0;
+  pointer-events: none;
+  padding: 8px 18px;
+  background: rgba(10, 18, 36, 0.92);
+  border: 1px solid #38bdf8;
+  border-left: 4px solid #38bdf8;
+  color: #e0f2fe;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.sao-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.sao-toast.loot {
+  border-color: #facc15;
+  border-left-color: #facc15;
+  color: #fef08a;
+}
+
+.sao-toast.warning {
+  border-color: #f59e0b;
+  border-left-color: #f59e0b;
+  color: #fde68a;
+}
+
+.sao-toast.danger {
+  border-color: #ef4444;
+  border-left-color: #ef4444;
+  color: #fecaca;
 }
 
 .sao-parry-banner {
@@ -500,6 +584,8 @@ export class CombatHud {
   private container: HTMLDivElement | null = null;
   private unsubscribers: Array<() => void> = [];
   private parryTimeoutId: number | null = null;
+  private toastTimeoutId: number | null = null;
+  private renderedSkillSignature = '';
 
   // Referências DOM cacheadas para atualização fluida sem recriar nós
   private hpFillEl: HTMLDivElement | null = null;
@@ -512,6 +598,8 @@ export class CombatHud {
   private enemyCounterEl: HTMLDivElement | null = null;
   private comboBoxEl: HTMLDivElement | null = null;
   private comboNumEl: HTMLDivElement | null = null;
+  private treePointsBadgeEl: HTMLSpanElement | null = null;
+  private toastEl: HTMLDivElement | null = null;
   private parryBannerEl: HTMLDivElement | null = null;
   private parrySubEl: HTMLDivElement | null = null;
   private skillsRowEl: HTMLDivElement | null = null;
@@ -526,7 +614,10 @@ export class CombatHud {
     this.root = document.getElementById('hud-root');
     if (!this.root) return;
 
-    this.root.innerHTML = '';
+    const existingHud = this.root.querySelector('.sao-hud');
+    if (existingHud) {
+      existingHud.remove();
+    }
 
     const container = document.createElement('div');
     container.className = 'sao-hud';
@@ -574,12 +665,18 @@ export class CombatHud {
             <div class="sao-arena-title">ANDAR 1 • CATACUMBAS DE VALBANNA</div>
             <div class="sao-enemy-counter" data-role="enemy-counter">INIMIGOS: <span>3</span> / 3</div>
           </div>
+          <button type="button" class="sao-tree-btn" data-action="open-skill-tree">
+            <span>ÁRVORE [T]</span>
+            <span class="sao-tree-badge" data-role="tree-points-badge" style="display:none">0</span>
+          </button>
           <div class="sao-combo-box" data-role="combo-box">
             <div class="sao-combo-num" data-role="combo-num">0</div>
             <div class="sao-combo-label">HIT COMBO</div>
           </div>
         </div>
       </div>
+
+      <div class="sao-toast" data-role="toast"></div>
 
       <div class="sao-parry-banner" data-role="parry-banner">
         <div class="sao-parry-title">PARRY PERFEITO!</div>
@@ -592,9 +689,10 @@ export class CombatHud {
           <span><b>WASD</b> Mover</span> •
           <span><b>Click / J</b> Leve</span> •
           <span><b>K</b> Pesado</span> •
-          <span><b>Q / E</b> Sword Skills</span> •
+          <span><b>Q / E / R / F</b> Sword Skills</span> •
           <span><b>Space</b> Esquiva</span> •
-          <span><b>RightClick / L</b> Parry / Bloqueio</span>
+          <span><b>RightClick / L</b> Parry / Bloqueio</span> •
+          <span><b>T</b> Árvore</span>
         </div>
       </div>
 
@@ -624,6 +722,8 @@ export class CombatHud {
     this.enemyCounterEl = container.querySelector('[data-role="enemy-counter"]');
     this.comboBoxEl = container.querySelector('[data-role="combo-box"]');
     this.comboNumEl = container.querySelector('[data-role="combo-num"]');
+    this.treePointsBadgeEl = container.querySelector('[data-role="tree-points-badge"]');
+    this.toastEl = container.querySelector('[data-role="toast"]');
     this.parryBannerEl = container.querySelector('[data-role="parry-banner"]');
     this.parrySubEl = container.querySelector('[data-role="parry-sub"]');
     this.skillsRowEl = container.querySelector('[data-role="skills-row"]');
@@ -635,6 +735,7 @@ export class CombatHud {
 
     const restartBtn = container.querySelector<HTMLButtonElement>('[data-action="restart"]');
     const titleBtn = container.querySelector<HTMLButtonElement>('[data-action="title"]');
+    const treeBtn = container.querySelector<HTMLButtonElement>('[data-action="open-skill-tree"]');
 
     restartBtn?.addEventListener('click', () => {
       eventBus.emit('combat:action-request', { action: 'restart' });
@@ -642,6 +743,11 @@ export class CombatHud {
     titleBtn?.addEventListener('click', () => {
       eventBus.emit('combat:action-request', { action: 'title' });
     });
+    treeBtn?.addEventListener('click', () => {
+      eventBus.emit('ui:toggle-skill-tree', {});
+    });
+
+    this.updateTreePointsBadge(playerBuildStore.getState().availablePoints);
 
     this.unsubscribers.push(
       eventBus.on('combat:hud-update', (payload) => this.updateStats(payload)),
@@ -649,7 +755,9 @@ export class CombatHud {
       eventBus.on('combat:parry-flash', ({ spGained, targetName }) =>
         this.showParryFlash(spGained, targetName)
       ),
-      eventBus.on('combat:outcome', (payload) => this.showOutcome(payload))
+      eventBus.on('combat:outcome', (payload) => this.showOutcome(payload)),
+      eventBus.on('build:changed', ({ state }) => this.updateTreePointsBadge(state.availablePoints)),
+      eventBus.on('ui:notification', ({ message, tone }) => this.showToast(message, tone))
     );
   }
 
@@ -731,7 +839,9 @@ export class CombatHud {
   private updateSkills(skills: SkillSlotHudState[]): void {
     if (!this.skillsRowEl) return;
 
-    if (this.skillsRowEl.children.length !== skills.length) {
+    const signature = skills.map((s) => `${s.id}:${s.key}`).join('|');
+    if (this.renderedSkillSignature !== signature) {
+      this.renderedSkillSignature = signature;
       this.skillsRowEl.innerHTML = skills
         .map(
           (skill) => `
@@ -824,15 +934,44 @@ export class CombatHud {
     this.outcomeOverlayEl.classList.add('visible');
   }
 
+  private updateTreePointsBadge(points: number): void {
+    if (!this.treePointsBadgeEl) return;
+    if (points > 0) {
+      this.treePointsBadgeEl.style.display = 'inline-flex';
+      this.treePointsBadgeEl.textContent = `+${points}`;
+    } else {
+      this.treePointsBadgeEl.style.display = 'none';
+    }
+  }
+
+  private showToast(message: string, tone: 'info' | 'warning' | 'danger' | 'loot'): void {
+    if (!this.toastEl) return;
+    this.toastEl.className = `sao-toast ${tone} visible`;
+    this.toastEl.textContent = message;
+
+    if (this.toastTimeoutId !== null) {
+      window.clearTimeout(this.toastTimeoutId);
+    }
+    this.toastTimeoutId = window.setTimeout(() => {
+      this.toastEl?.classList.remove('visible');
+      this.toastTimeoutId = null;
+    }, 2600);
+  }
+
   destroy(): void {
     if (this.parryTimeoutId !== null) {
       window.clearTimeout(this.parryTimeoutId);
       this.parryTimeoutId = null;
     }
+    if (this.toastTimeoutId !== null) {
+      window.clearTimeout(this.toastTimeoutId);
+      this.toastTimeoutId = null;
+    }
     for (const unsub of this.unsubscribers) {
       unsub();
     }
     this.unsubscribers = [];
+    this.renderedSkillSignature = '';
     if (this.container && this.container.parentNode) {
       this.container.parentNode.removeChild(this.container);
     }

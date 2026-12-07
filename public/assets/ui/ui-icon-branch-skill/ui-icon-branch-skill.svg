@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <!-- Cyan-to-gold sweeping Sword Skill flame arc -->
+    <linearGradient id="ibs-arc-outer" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.15" />
+      <stop offset="32%" stop-color="#22d3ee" stop-opacity="0.95" />
+      <stop offset="72%" stop-color="#fbbf24" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#fef08a" stop-opacity="1" />
+    </linearGradient>
+
+    <!-- Secondary inner energy ribbon -->
+    <linearGradient id="ibs-arc-inner" x1="15%" y1="90%" x2="85%" y2="10%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.2" />
+      <stop offset="50%" stop-color="#a5f3fc" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#fde68a" stop-opacity="0.95" />
+    </linearGradient>
+
+    <!-- Energy-infused blade gradient -->
+    <linearGradient id="ibs-blade" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#94a3b8" />
+      <stop offset="40%" stop-color="#e0f2fe" />
+      <stop offset="85%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#fef08a" />
+    </linearGradient>
+
+    <!-- Sword Skill luminous glow -->
+    <filter id="ibs-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="1.7" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Back sweeping crescent flame aura -->
+  <path
+    d="M 9,33 C 6.5,20.5 14.5,8.5 27.5,7.2 C 33.5,6.6 38.8,8.5 41.5,11.6 C 36.2,10.2 29.8,11.2 24.2,14.8 C 16.4,19.8 13.4,27.5 14.2,35.8 C 11.8,35.4 9.8,34.4 9,33 Z"
+    fill="url(#ibs-arc-outer)"
+    filter="url(#ibs-glow)"
+  />
+
+  <!-- Fiery upper-right flare tongues -->
+  <path
+    d="M 25,8.4 C 29.5,5.2 35.8,5.4 40.2,8.2 C 35.4,7.8 31.2,9.2 27.8,11.2 Z"
+    fill="#fde68a"
+    fill-opacity="0.9"
+  />
+  <path
+    d="M 10.4,26.5 C 7.2,21.5 9.2,14.2 14.8,10.5 C 12.2,14.8 12.1,20.4 13.8,24.6 Z"
+    fill="#22d3ee"
+    fill-opacity="0.88"
+  />
+
+  <!-- Dynamic Diagonal Sword Blade -->
+  <g transform="rotate(42 24 24)">
+    <!-- Blade aura -->
+    <polygon
+      points="24,4.8 27.2,11.2 26.5,31.2 21.5,31.2 20.8,11.2"
+      fill="#22d3ee"
+      fill-opacity="0.35"
+      filter="url(#ibs-glow)"
+    />
+    <!-- Main blade -->
+    <polygon
+      points="24,6.0 26.6,11.5 26.0,31.2 22.0,31.2 21.4,11.5"
+      fill="url(#ibs-blade)"
+      stroke="#0f172a"
+      stroke-width="0.65"
+      stroke-linejoin="round"
+    />
+    <!-- Blade center ridge -->
+    <line x1="24" y1="8.2" x2="24" y2="30.2" stroke="#38bdf8" stroke-width="0.9" stroke-opacity="0.85" />
+    <!-- Winged VRMMO crossguard -->
+    <path
+      d="M 16.2,30.6 L 24,29.4 L 31.8,30.6 L 30.0,33.5 L 24,32.6 L 18.0,33.5 Z"
+      fill="#fbbf24"
+      stroke="#0f172a"
+      stroke-width="0.7"
+      stroke-linejoin="round"
+    />
+    <circle cx="24" cy="31.3" r="1.5" fill="#22d3ee" stroke="#0f172a" stroke-width="0.5" />
+    <!-- Hilt & Pommel -->
+    <rect x="22.6" y="33.0" width="2.8" height="6.8" rx="0.6" fill="#0f172a" stroke="#38bdf8" stroke-width="0.6" />
+    <polygon points="24,39.4 26.2,41.6 24,43.8 21.8,41.6" fill="#fde68a" stroke="#0f172a" stroke-width="0.65" />
+  </g>
+
+  <!-- Foreground wrapping cyan/gold slash ribbon crossing the blade -->
+  <path
+    d="M 11.5,37.8 C 19.5,39.8 30.8,36.2 37.2,27.2 C 40.5,22.5 41.2,17.2 39.6,13.0 C 39.4,17.8 37.0,22.8 32.5,26.8 C 26.2,32.4 18.2,35.2 11.5,37.8 Z"
+    fill="url(#ibs-arc-inner)"
+    filter="url(#ibs-glow)"
+  />
+
+  <!-- Anime Star-Glint at Blade Tip & Sparks -->
+  <g filter="url(#ibs-glow)">
+    <path
+      d="M 36.8,6.2 L 37.7,9.6 L 41.1,10.5 L 37.7,11.4 L 36.8,14.8 L 35.9,11.4 L 32.5,10.5 L 35.9,9.6 Z"
+      fill="#ffffff"
+    />
+    <circle cx="40.5" cy="21.5" r="1.2" fill="#fde68a" />
+    <circle cx="13.2" cy="14.2" r="1.1" fill="#7dd3fc" />
+    <circle cx="31.5" cy="36.2" r="1.0" fill="#22d3ee" />
+  </g>
+</svg>

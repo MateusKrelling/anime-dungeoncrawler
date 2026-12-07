@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
 import type { AssetManifest } from '@/types/assets';
+import { eventBus } from '@/game/events/EventBus';
+import { playerBuildStore } from '@/game/systems/PlayerBuildStore';
+import { skillTreeOverlay } from '@/game/ui/SkillTreeOverlay';
 
 interface TitleSceneData {
   manifest?: AssetManifest;
@@ -7,6 +10,7 @@ interface TitleSceneData {
 
 export class TitleScene extends Phaser.Scene {
   private manifest?: AssetManifest;
+  private unsubBuild: (() => void) | null = null;
 
   constructor() {
     super({ key: 'TitleScene' });
@@ -18,6 +22,7 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     const { width, height } = this.scale;
+    skillTreeOverlay.ensureMounted();
 
     // Fundo estilizado holográfico VRMMO (gradiente espacial escuro via Graphics apenas para o backdrop)
     const bg = this.add.graphics();
@@ -34,7 +39,7 @@ export class TitleScene extends Phaser.Scene {
     }
 
     this.add
-      .text(width / 2, 92, 'AETHELGARD', {
+      .text(width / 2, 86, 'AETHELGARD', {
         fontFamily: 'Segoe UI, system-ui, sans-serif',
         fontSize: '54px',
         fontStyle: 'bold',
@@ -45,27 +50,27 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.add
-      .text(width / 2, 146, 'TORRE DAS CEM LÂMINAS  •  FASE 1: COMBATE LETAL', {
+      .text(width / 2, 140, 'TORRE DAS CEM LÂMINAS  •  FASE 2: ÁRVORE DE HABILIDADES & COMBATE LETAL', {
         fontFamily: 'Segoe UI, system-ui, sans-serif',
-        fontSize: '15px',
+        fontSize: '14px',
         color: '#7dd3fc',
-        letterSpacing: 3,
+        letterSpacing: 2.5,
       })
       .setOrigin(0.5);
 
     // Exibe o protagonista validado no criador-assets-jogos
     if (this.textures.exists('hero-swordsman-idle')) {
-      const hero = this.add.sprite(width / 2, height / 2 - 20, 'hero-swordsman-idle');
-      hero.setScale(3.2);
+      const hero = this.add.sprite(width / 2, height / 2 - 42, 'hero-swordsman-idle');
+      hero.setScale(3.0);
       if (this.anims.exists('hero-swordsman-idle:loop')) {
         hero.play('hero-swordsman-idle:loop');
       }
     }
 
-    // Botão holográfico interativo estilo VRMMO para iniciar o Combate da Fase 1
-    const btnY = height - 175;
+    // Botão principal holográfico para iniciar o Combate
+    const btnY = height - 210;
     const btnWidth = 430;
-    const btnHeight = 58;
+    const btnHeight = 54;
     const btnContainer = this.add.container(width / 2, btnY);
 
     const btnBg = this.add
@@ -73,9 +78,9 @@ export class TitleScene extends Phaser.Scene {
       .setStrokeStyle(2, 0x38bdf8, 0.95);
     const btnAccentLeft = this.add.rectangle(-btnWidth / 2 + 4, 0, 6, btnHeight - 8, 0x22d3ee, 1);
     const btnLabel = this.add
-      .text(0, 0, 'INICIAR COMBATE — FASE 1 (ENTER)', {
+      .text(0, 0, 'INICIAR COMBATE — ARENA (ENTER)', {
         fontFamily: 'Segoe UI, system-ui, sans-serif',
-        fontSize: '18px',
+        fontSize: '17px',
         fontStyle: 'bold',
         color: '#f8fafc',
         letterSpacing: 1.5,
@@ -87,6 +92,7 @@ export class TitleScene extends Phaser.Scene {
     btnContainer.setInteractive({ useHandCursor: true });
 
     const startCombat = (): void => {
+      if (skillTreeOverlay.isOpen()) return;
       this.scene.start('CombatScene');
     };
 
@@ -102,14 +108,81 @@ export class TitleScene extends Phaser.Scene {
     });
     btnContainer.on('pointerdown', startCombat);
 
-    this.input.keyboard?.once('keydown-ENTER', startCombat);
+    // Botão secundário: ÁRVORE DE HABILIDADES [T]
+    const treeBtnY = height - 142;
+    const treeBtnWidth = 430;
+    const treeBtnHeight = 46;
+    const treeBtnContainer = this.add.container(width / 2, treeBtnY);
+
+    const treeBtnBg = this.add
+      .rectangle(0, 0, treeBtnWidth, treeBtnHeight, 0x1e293b, 0.72)
+      .setStrokeStyle(2, 0xfacc15, 0.85);
+    const treeAccentLeft = this.add.rectangle(-treeBtnWidth / 2 + 4, 0, 6, treeBtnHeight - 8, 0xfacc15, 1);
+
+    const formatTreeLabel = (pts: number): string =>
+      pts > 0 ? `ÁRVORE DE HABILIDADES [T]  •  +${pts} PTS` : 'ÁRVORE DE HABILIDADES [T]';
+
+    const treeBtnLabel = this.add
+      .text(0, 0, formatTreeLabel(playerBuildStore.getState().availablePoints), {
+        fontFamily: 'Segoe UI, system-ui, sans-serif',
+        fontSize: '15px',
+        fontStyle: 'bold',
+        color: '#fef08a',
+        letterSpacing: 1.4,
+      })
+      .setOrigin(0.5);
+
+    treeBtnContainer.add([treeBtnBg, treeAccentLeft, treeBtnLabel]);
+    treeBtnContainer.setSize(treeBtnWidth, treeBtnHeight);
+    treeBtnContainer.setInteractive({ useHandCursor: true });
+
+    const toggleSkillTree = (): void => {
+      eventBus.emit('ui:toggle-skill-tree', {});
+    };
+
+    treeBtnContainer.on('pointerover', () => {
+      treeBtnBg.setFillStyle(0xfacc15, 0.24);
+      treeBtnBg.setStrokeStyle(2.5, 0xfef08a, 1);
+      treeBtnContainer.setScale(1.02);
+    });
+    treeBtnContainer.on('pointerout', () => {
+      treeBtnBg.setFillStyle(0x1e293b, 0.72);
+      treeBtnBg.setStrokeStyle(2, 0xfacc15, 0.85);
+      treeBtnContainer.setScale(1);
+    });
+    treeBtnContainer.on('pointerdown', toggleSkillTree);
+
+    this.unsubBuild = eventBus.on('build:changed', ({ state }) => {
+      treeBtnLabel.setText(formatTreeLabel(state.availablePoints));
+    });
+
+    const onEnterKey = (): void => {
+      startCombat();
+    };
+    const onTKey = (): void => {
+      if (!skillTreeOverlay.isOpen()) {
+        toggleSkillTree();
+      }
+    };
+
+    this.input.keyboard?.on('keydown-ENTER', onEnterKey);
+    this.input.keyboard?.on('keydown-T', onTKey);
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.input.keyboard?.off('keydown-ENTER', onEnterKey);
+      this.input.keyboard?.off('keydown-T', onTKey);
+      if (this.unsubBuild) {
+        this.unsubBuild();
+        this.unsubBuild = null;
+      }
+    });
 
     const loadedCount = this.manifest?.assets.length ?? 0;
     this.add
       .text(
         width / 2,
-        height - 76,
-        `Assets offline carregados do manifesto: ${loadedCount}  |  Controles: WASD • Click/J • K • Q/E • Space • RightClick/L`,
+        height - 62,
+        `Assets offline: ${loadedCount}  |  Controles: WASD • Click/J • K • Q/E/R/F • Space • RightClick/L • T (Árvore)`,
         {
           fontFamily: 'monospace',
           fontSize: '13px',

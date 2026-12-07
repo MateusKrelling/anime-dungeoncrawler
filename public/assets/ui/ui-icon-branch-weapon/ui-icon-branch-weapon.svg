@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <!-- Bright steel-silver blade highlight -->
+    <linearGradient id="ibw-blade-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="45%" stop-color="#cbd5e1" />
+      <stop offset="100%" stop-color="#64748b" />
+    </linearGradient>
+
+    <!-- Cool steel-blue blade shadow facet -->
+    <linearGradient id="ibw-blade-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#94a3b8" />
+      <stop offset="55%" stop-color="#475569" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+
+    <!-- Metallic crossguard gradient -->
+    <linearGradient id="ibw-guard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e2e8f0" />
+      <stop offset="50%" stop-color="#94a3b8" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+
+    <!-- Central sapphire-cyan gem -->
+    <linearGradient id="ibw-gem" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe" />
+      <stop offset="35%" stop-color="#38bdf8" />
+      <stop offset="78%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#0c4a6e" />
+    </linearGradient>
+
+    <!-- Soft steel-cyan glow -->
+    <filter id="ibw-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="1.4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Subtle VRMMO circular emblem ring -->
+  <circle
+    cx="24"
+    cy="24"
+    r="18.5"
+    fill="#0f172a"
+    fill-opacity="0.32"
+    stroke="#7dd3fc"
+    stroke-opacity="0.28"
+    stroke-width="1"
+    stroke-dasharray="4 2.5"
+  />
+
+  <!-- Left-to-Right Sword (behind) -->
+  <g transform="rotate(45 24 24)">
+    <!-- Blade left bevel (light) -->
+    <polygon
+      points="24,5.5 21.3,10.5 21.7,31.5 24,31.5"
+      fill="url(#ibw-blade-light)"
+    />
+    <!-- Blade right bevel (steel-blue) -->
+    <polygon
+      points="24,5.5 26.7,10.5 26.3,31.5 24,31.5"
+      fill="url(#ibw-blade-dark)"
+    />
+    <!-- Crisp blade outline & center fuller -->
+    <polygon
+      points="24,5.5 26.7,10.5 26.3,31.5 21.7,31.5 21.3,10.5"
+      fill="none"
+      stroke="#e2e8f0"
+      stroke-opacity="0.7"
+      stroke-width="0.65"
+      stroke-linejoin="round"
+    />
+    <line x1="24" y1="9.5" x2="24" y2="30" stroke="#f8fafc" stroke-opacity="0.55" stroke-width="0.6" />
+    <!-- Swept Crossguard -->
+    <path
+      d="M 16.5,31.2 L 24,30.2 L 31.5,31.2 L 30.2,33.6 L 24,32.9 L 17.8,33.6 Z"
+      fill="url(#ibw-guard)"
+      stroke="#0f172a"
+      stroke-width="0.7"
+      stroke-linejoin="round"
+    />
+    <!-- Wrapped Grip -->
+    <rect x="22.6" y="33.2" width="2.8" height="6.8" rx="0.6" fill="#1e293b" stroke="#64748b" stroke-width="0.6" />
+    <line x1="22.7" y1="35.3" x2="25.3" y2="35.9" stroke="#94a3b8" stroke-width="0.55" />
+    <line x1="22.7" y1="37.6" x2="25.3" y2="38.2" stroke="#94a3b8" stroke-width="0.55" />
+    <!-- Faceted Pommel -->
+    <polygon
+      points="24,39.5 26.2,41.6 24,43.8 21.8,41.6"
+      fill="#cbd5e1"
+      stroke="#0f172a"
+      stroke-width="0.7"
+    />
+  </g>
+
+  <!-- Right-to-Left Sword (foreground) -->
+  <g transform="rotate(-45 24 24)">
+    <!-- Blade left bevel (light) -->
+    <polygon
+      points="24,5.5 21.3,10.5 21.7,31.5 24,31.5"
+      fill="url(#ibw-blade-light)"
+    />
+    <!-- Blade right bevel (steel-blue) -->
+    <polygon
+      points="24,5.5 26.7,10.5 26.3,31.5 24,31.5"
+      fill="url(#ibw-blade-dark)"
+    />
+    <!-- Crisp blade outline & center fuller -->
+    <polygon
+      points="24,5.5 26.7,10.5 26.3,31.5 21.7,31.5 21.3,10.5"
+      fill="none"
+      stroke="#f8fafc"
+      stroke-opacity="0.85"
+      stroke-width="0.7"
+      stroke-linejoin="round"
+    />
+    <line x1="24" y1="9.5" x2="24" y2="30" stroke="#ffffff" stroke-opacity="0.65" stroke-width="0.65" />
+    <!-- Swept Crossguard -->
+    <path
+      d="M 16.5,31.2 L 24,30.2 L 31.5,31.2 L 30.2,33.6 L 24,32.9 L 17.8,33.6 Z"
+      fill="url(#ibw-guard)"
+      stroke="#0f172a"
+      stroke-width="0.7"
+      stroke-linejoin="round"
+    />
+    <!-- Wrapped Grip -->
+    <rect x="22.6" y="33.2" width="2.8" height="6.8" rx="0.6" fill="#1e293b" stroke="#64748b" stroke-width="0.6" />
+    <line x1="22.7" y1="35.3" x2="25.3" y2="35.9" stroke="#94a3b8" stroke-width="0.55" />
+    <line x1="22.7" y1="37.6" x2="25.3" y2="38.2" stroke="#94a3b8" stroke-width="0.55" />
+    <!-- Faceted Pommel -->
+    <polygon
+      points="24,39.5 26.2,41.6 24,43.8 21.8,41.6"
+      fill="#e2e8f0"
+      stroke="#0f172a"
+      stroke-width="0.7"
+    />
+  </g>
+
+  <!-- Central Intersection Bezel & Faceted Cyan-Steel Gem -->
+  <g filter="url(#ibw-glow)">
+    <polygon
+      points="24,17.2 29.8,24 24,30.8 18.2,24"
+      fill="#0f172a"
+      stroke="#e2e8f0"
+      stroke-width="1.1"
+      stroke-linejoin="round"
+    />
+    <polygon
+      points="24,18.9 28.2,24 24,29.1 19.8,24"
+      fill="url(#ibw-gem)"
+    />
+    <!-- Gem specular facet -->
+    <polygon
+      points="24,19.4 26.5,22.8 24,23.6 21.5,22.8"
+      fill="#ffffff"
+      fill-opacity="0.68"
+    />
+  </g>
+</svg>

@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <!-- Dark translucent VRMMO glass core -->
+    <linearGradient id="snf-glass-bg" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#132238" stop-opacity="0.94" />
+      <stop offset="50%" stop-color="#0b1526" stop-opacity="0.90" />
+      <stop offset="100%" stop-color="#070d18" stop-opacity="0.96" />
+    </linearGradient>
+
+    <!-- Diagonal holographic sheen -->
+    <linearGradient id="snf-sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.24" />
+      <stop offset="38%" stop-color="#22d3ee" stop-opacity="0.06" />
+      <stop offset="58%" stop-color="#ffffff" stop-opacity="0.0" />
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.14" />
+    </linearGradient>
+
+    <!-- Outer cyan-gold metallic border -->
+    <linearGradient id="snf-outer-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5f3fc" />
+      <stop offset="35%" stop-color="#22d3ee" />
+      <stop offset="70%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#fde68a" />
+    </linearGradient>
+
+    <!-- Inner golden-cyan filigree stroke -->
+    <linearGradient id="snf-filigree-stroke" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.75" />
+      <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.82" />
+      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.75" />
+    </linearGradient>
+
+    <!-- Recessed socket radial depth -->
+    <radialGradient id="snf-socket-core" cx="50%" cy="42%" r="58%">
+      <stop offset="0%" stop-color="#1e3a5f" stop-opacity="0.45" />
+      <stop offset="68%" stop-color="#0a1322" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#040811" stop-opacity="0.96" />
+    </radialGradient>
+
+    <!-- Subtle holographic glow -->
+    <filter id="snf-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Soft outer holographic hex aura -->
+  <polygon
+    points="32.00,2.80 57.29,17.40 57.29,46.60 32.00,61.20 6.71,46.60 6.71,17.40"
+    fill="none"
+    stroke="#22d3ee"
+    stroke-opacity="0.34"
+    stroke-width="2.4"
+    filter="url(#snf-glow)"
+  />
+
+  <!-- Main outer chamfered hex chassis -->
+  <polygon
+    points="32.00,3.50 56.68,17.75 56.68,46.25 32.00,60.50 7.32,46.25 7.32,17.75"
+    fill="url(#snf-glass-bg)"
+    stroke="url(#snf-outer-stroke)"
+    stroke-width="1.6"
+    stroke-linejoin="round"
+  />
+
+  <!-- Holographic surface reflection -->
+  <polygon
+    points="32.00,4.80 55.56,18.40 55.56,45.60 32.00,59.20 8.44,45.60 8.44,18.40"
+    fill="url(#snf-sheen)"
+  />
+
+  <!-- Geometric filigree mid-ring -->
+  <polygon
+    points="32.00,6.80 53.82,19.40 53.82,44.60 32.00,57.20 10.18,44.60 10.18,19.40"
+    fill="none"
+    stroke="url(#snf-filigree-stroke)"
+    stroke-width="0.85"
+    stroke-dasharray="5 2.5"
+    stroke-opacity="0.85"
+  />
+
+  <!-- Recessed inner chamfered bevel -->
+  <polygon
+    points="32.00,10.00 51.05,21.00 51.05,43.00 32.00,54.00 12.95,43.00 12.95,21.00"
+    fill="url(#snf-socket-core)"
+    stroke="#38bdf8"
+    stroke-opacity="0.52"
+    stroke-width="1.05"
+  />
+
+  <!-- Precision inner hairline ring -->
+  <polygon
+    points="32.00,12.40 48.97,22.20 48.97,41.80 32.00,51.60 15.03,41.80 15.03,22.20"
+    fill="none"
+    stroke="#e0f2fe"
+    stroke-opacity="0.16"
+    stroke-width="0.65"
+  />
+
+  <!-- Subtle compass crosshairs inside socket -->
+  <g stroke="#38bdf8" stroke-opacity="0.14" stroke-width="0.6">
+    <line x1="32" y1="14" x2="32" y2="18.5" />
+    <line x1="32" y1="45.5" x2="32" y2="50" />
+    <line x1="15" y1="32" x2="19.5" y2="32" />
+    <line x1="44.5" y1="32" x2="49" y2="32" />
+  </g>
+
+  <!-- Edge gold filigree ticks -->
+  <g>
+    <line x1="43.10" y1="12.77" x2="44.90" y2="9.66" stroke="#fbbf24" stroke-opacity="0.65" stroke-width="1.1" stroke-linecap="round" />
+    <line x1="54.20" y1="32.00" x2="57.80" y2="32.00" stroke="#fbbf24" stroke-opacity="0.65" stroke-width="1.1" stroke-linecap="round" />
+    <line x1="43.10" y1="51.23" x2="44.90" y2="54.34" stroke="#fbbf24" stroke-opacity="0.65" stroke-width="1.1" stroke-linecap="round" />
+    <line x1="20.90" y1="51.23" x2="19.10" y2="54.34" stroke="#fbbf24" stroke-opacity="0.65" stroke-width="1.1" stroke-linecap="round" />
+    <line x1="9.80" y1="32.00" x2="6.20" y2="32.00" stroke="#fbbf24" stroke-opacity="0.65" stroke-width="1.1" stroke-linecap="round" />
+    <line x1="20.90" y1="12.77" x2="19.10" y2="9.66" stroke="#fbbf24" stroke-opacity="0.65" stroke-width="1.1" stroke-linecap="round" />
+  </g>
+
+  <!-- Top & bottom crown accent chevrons -->
+  <path
+    d="M 27.5,7.2 L 32,4.6 L 36.5,7.2"
+    fill="none"
+    stroke="#fde68a"
+    stroke-width="1.35"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#snf-glow)"
+  />
+  <path
+    d="M 27.5,56.8 L 32,59.4 L 36.5,56.8"
+    fill="none"
+    stroke="#fde68a"
+    stroke-width="1.35"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#snf-glow)"
+  />
+
+  <!-- Vertex diamond rivets -->
+  <g>
+    <circle cx="32.00" cy="6.50" r="2.1" fill="#fde68a" stroke="#0f172a" stroke-width="0.6" />
+    <circle cx="54.08" cy="19.25" r="1.4" fill="#7dd3fc" stroke="#0f172a" stroke-width="0.6" />
+    <circle cx="54.08" cy="44.75" r="1.4" fill="#7dd3fc" stroke="#0f172a" stroke-width="0.6" />
+    <circle cx="32.00" cy="57.50" r="2.1" fill="#fde68a" stroke="#0f172a" stroke-width="0.6" />
+    <circle cx="9.92" cy="44.75" r="1.4" fill="#7dd3fc" stroke="#0f172a" stroke-width="0.6" />
+    <circle cx="9.92" cy="19.25" r="1.4" fill="#7dd3fc" stroke="#0f172a" stroke-width="0.6" />
+  </g>
+</svg>
