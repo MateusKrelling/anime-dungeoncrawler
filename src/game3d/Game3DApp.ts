@@ -812,7 +812,7 @@ export class Game3DApp {
     this.scene.add(this.dirLight);
     this.scene.add(this.dirLight.target);
 
-    this.playerAuraLight = new THREE.PointLight(0x38bdf8, 0, 6.5);
+    this.playerAuraLight = new THREE.PointLight(0xdbeafe, 2.2, 16);
     this.scene.add(this.playerAuraLight);
 
     // VFX 3D
@@ -828,8 +828,8 @@ export class Game3DApp {
     this.world = buildFloor1World3D(this.scene, this.assetLoader);
     this.rebuildCameraObstacles();
 
-    // Instanciar Protagonista 3D na Praça de Valbanna
-    this.playerRoot = this.assetLoader.instantiate('hero-swordsman');
+    // Instanciar Protagonista 3D oficial (.glb do criador-assets-jogos) na Praça de Valbanna
+    this.playerRoot = this.assetLoader.instantiate('hero-swordsman-3d');
     this.playerJoints = extractJoints(this.playerRoot);
     this.playerPos.copy(this.world.valbannaSpawnPos);
     this.playerRoot.position.copy(this.playerPos);
@@ -2041,12 +2041,14 @@ export class Game3DApp {
     }
 
     // Aura light decay
-    if (this.playerAuraLight.intensity > 0.05) {
-      this.playerAuraLight.intensity = THREE.MathUtils.lerp(this.playerAuraLight.intensity, 0, Math.min(1, dt * 7));
+    const baseHeroFill = 2.1;
+    if (this.playerAuraLight.intensity > baseHeroFill + 0.05) {
+      this.playerAuraLight.intensity = THREE.MathUtils.lerp(this.playerAuraLight.intensity, baseHeroFill, Math.min(1, dt * 6));
     } else {
-      this.playerAuraLight.intensity = 0;
+      this.playerAuraLight.intensity = baseHeroFill;
+      this.playerAuraLight.color.setHex(0xdbeafe);
     }
-    this.playerAuraLight.position.set(this.playerPos.x, this.playerPos.y + 1.35, this.playerPos.z);
+    this.playerAuraLight.position.set(this.playerPos.x, this.playerPos.y + 2.2, this.playerPos.z);
 
     if (this.playerAction === 'dead') {
       this.playerRoot.position.copy(this.playerPos);
@@ -2935,20 +2937,26 @@ export class Game3DApp {
 
   private applyZoneAtmosphere(zoneId: string): void {
     if (zoneId === 'zone-valbanna-town') {
-      this.scene.background = new THREE.Color(0x112542);
-      this.scene.fog = new THREE.FogExp2(0x112542, 0.011);
-      this.hemiLight.intensity = 1.05;
-      this.dirLight.intensity = 1.5;
+      this.scene.background = new THREE.Color(0x5fa8f5);
+      this.scene.fog = new THREE.FogExp2(0x7cbcf8, 0.0065);
+      this.hemiLight.color.setHex(0xe0f2fe);
+      this.hemiLight.groundColor.setHex(0x4d7c4f);
+      this.hemiLight.intensity = 1.45;
+      this.dirLight.intensity = 1.85;
     } else if (zoneId === 'zone-boss-chamber') {
-      this.scene.background = new THREE.Color(0x070d1f);
-      this.scene.fog = new THREE.FogExp2(0x09132c, 0.016);
-      this.hemiLight.intensity = 0.72;
-      this.dirLight.intensity = 1.15;
+      this.scene.background = new THREE.Color(0x162447);
+      this.scene.fog = new THREE.FogExp2(0x162447, 0.009);
+      this.hemiLight.color.setHex(0x93c5fd);
+      this.hemiLight.groundColor.setHex(0x1e293b);
+      this.hemiLight.intensity = 1.25;
+      this.dirLight.intensity = 1.55;
     } else {
-      this.scene.background = new THREE.Color(0x080e1c);
-      this.scene.fog = new THREE.FogExp2(0x080e1c, 0.019);
-      this.hemiLight.intensity = 0.68;
-      this.dirLight.intensity = 1.1;
+      this.scene.background = new THREE.Color(0x182542);
+      this.scene.fog = new THREE.FogExp2(0x182542, 0.0095);
+      this.hemiLight.color.setHex(0xa5b4fc);
+      this.hemiLight.groundColor.setHex(0x283556);
+      this.hemiLight.intensity = 1.2;
+      this.dirLight.intensity = 1.5;
     }
   }
 

@@ -50,13 +50,32 @@ export class AssetLoader3D {
     return this.templates.size;
   }
 
+  hasModel(id: string): boolean {
+    const resolved = AssetLoader3D.MODEL_ID_ALIASES[id] ?? id;
+    return this.templates.has(resolved) || this.templates.has(id);
+  }
+
   instantiate(id: string): THREE.Group {
-    const tpl = this.templates.get(id);
+    const resolved = AssetLoader3D.MODEL_ID_ALIASES[id] ?? id;
+    const tpl = this.templates.get(resolved) ?? this.templates.get(id);
     if (tpl) {
       return tpl.scene.clone(true);
     }
     return this.buildProceduralFallback(id);
   }
+
+  private static readonly MODEL_ID_ALIASES: Record<string, string> = {
+    'hero-swordsman': 'hero-swordsman-3d',
+    'hero-swordsman-idle': 'hero-swordsman-3d',
+    'kobold-scout': 'kobold-scout-3d',
+    'kobold-sentinel': 'kobold-sentinel-3d',
+    'kobold-executioner': 'kobold-executioner-3d',
+    'ruin-stalker': 'ruin-stalker-3d',
+    'boss-cobalt-kobold-lord': 'boss-varkul-3d',
+    'npc-blacksmith': 'npc-blacksmith-3d',
+    'npc-crystal-merchant': 'npc-crystal-merchant-3d',
+    'npc-vanguard-scout': 'npc-vanguard-scout-3d',
+  };
 
   private buildProceduralFallback(id: string): THREE.Group {
     const root = new THREE.Group();

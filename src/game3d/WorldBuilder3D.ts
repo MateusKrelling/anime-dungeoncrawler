@@ -873,12 +873,20 @@ export function buildFloor1World3D(scene: THREE.Scene, loader: AssetLoader3D): B
   dirLight.shadow.bias = -0.0008;
   scene.add(dirLight);
 
-  // Materiais compartilhados de parede/piso
-  const valbannaWallMat = createAnimeToonMaterial({ color: 0x94a3b8 });
-  const valbannaCapMat = createAnimeToonMaterial({ color: 0xcbd5e1 });
-  const catacombWallMat = createAnimeToonMaterial({ color: 0x1e293b });
-  const catacombTrimMat = createAnimeToonMaterial({ color: 0x334155 });
-  const bossWallMat = createAnimeToonMaterial({ color: 0x172033 });
+  // Materiais compartilhados de parede/piso com textura de pedra anime cel-shaded
+  const valbannaWallTex = createStoneTileTexture('valbanna');
+  valbannaWallTex.repeat.set(3, 1.2);
+  const catacombWallTex = createStoneTileTexture('catacombs');
+  catacombWallTex.repeat.set(3, 2);
+  const bossWallTex = createStoneTileTexture('boss');
+  bossWallTex.repeat.set(2, 2);
+  const sharedGradient = createAnimeToonMaterial({ color: 0xffffff }).gradientMap;
+
+  const valbannaWallMat = new THREE.MeshToonMaterial({ color: 0xdbe4ef, map: valbannaWallTex, gradientMap: sharedGradient });
+  const valbannaCapMat = createAnimeToonMaterial({ color: 0xe2e8f0 });
+  const catacombWallMat = new THREE.MeshToonMaterial({ color: 0x7b90b2, map: catacombWallTex, gradientMap: sharedGradient });
+  const catacombTrimMat = createAnimeToonMaterial({ color: 0x64748b });
+  const bossWallMat = new THREE.MeshToonMaterial({ color: 0x6783b5, map: bossWallTex, gradientMap: sharedGradient });
 
   const addFloorPlane = (
     cx: number,
@@ -1082,13 +1090,15 @@ export function buildFloor1World3D(scene: THREE.Scene, loader: AssetLoader3D): B
 
   // --- NPC 1: Garrick (Ferreiro) em (-9, 0, -2) + Bigorna e Braseiro ---
   const garrickPos = new THREE.Vector3(-9, 0, -2);
-  const garrickMesh = createStylizedNpcMesh({
-    id: 'npc-blacksmith',
-    cloakColor: 0x7c2d12,
-    tunicColor: 0x451a03,
-    accentColor: 0xf97316,
-    hairColor: 0x334155,
-  });
+  const garrickMesh = loader.hasModel('npc-blacksmith-3d')
+    ? loader.instantiate('npc-blacksmith-3d')
+    : createStylizedNpcMesh({
+        id: 'npc-blacksmith',
+        cloakColor: 0x7c2d12,
+        tunicColor: 0x451a03,
+        accentColor: 0xf97316,
+        hairColor: 0x334155,
+      });
   garrickMesh.position.copy(garrickPos);
   garrickMesh.rotation.y = Math.PI * 0.35;
   scene.add(garrickMesh);
@@ -1142,13 +1152,15 @@ export function buildFloor1World3D(scene: THREE.Scene, loader: AssetLoader3D): B
 
   // --- NPC 2: Sera (Mercadora de Cristais) em (9, 0, -2) + Cristais Flutuantes ---
   const seraPos = new THREE.Vector3(9, 0, -2);
-  const seraMesh = createStylizedNpcMesh({
-    id: 'npc-crystal-merchant',
-    cloakColor: 0x0e7490,
-    tunicColor: 0x1e3a5f,
-    accentColor: 0x38bdf8,
-    hairColor: 0xe0f2fe,
-  });
+  const seraMesh = loader.hasModel('npc-crystal-merchant-3d')
+    ? loader.instantiate('npc-crystal-merchant-3d')
+    : createStylizedNpcMesh({
+        id: 'npc-crystal-merchant',
+        cloakColor: 0x0e7490,
+        tunicColor: 0x1e3a5f,
+        accentColor: 0x38bdf8,
+        hairColor: 0xe0f2fe,
+      });
   seraMesh.position.copy(seraPos);
   seraMesh.rotation.y = -Math.PI * 0.35;
   scene.add(seraMesh);
@@ -1195,13 +1207,15 @@ export function buildFloor1World3D(scene: THREE.Scene, loader: AssetLoader3D): B
 
   // --- NPC 3: Kaelen (Batedor da Vanguard) em (-4, 0, -11) ---
   const kaelenPos = new THREE.Vector3(-4, 0, -11);
-  const kaelenMesh = createStylizedNpcMesh({
-    id: 'npc-vanguard-scout',
-    cloakColor: 0x1e293b,
-    tunicColor: 0x334155,
-    accentColor: 0x34d399,
-    hairColor: 0x0f172a,
-  });
+  const kaelenMesh = loader.hasModel('npc-vanguard-scout-3d')
+    ? loader.instantiate('npc-vanguard-scout-3d')
+    : createStylizedNpcMesh({
+        id: 'npc-vanguard-scout',
+        cloakColor: 0x1e293b,
+        tunicColor: 0x334155,
+        accentColor: 0x34d399,
+        hairColor: 0x0f172a,
+      });
   kaelenMesh.position.copy(kaelenPos);
   kaelenMesh.rotation.y = Math.PI * 0.15;
   scene.add(kaelenMesh);

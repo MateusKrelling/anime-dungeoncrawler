@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-07T22:57:23.290Z",
+  "updatedAt": "2026-12-07T23:22:09.074Z",
   "assets": [
     {
       "id": "prop-arena-pillar",
@@ -424,7 +424,7 @@
     },
     {
       "id": "boss-varkul-3d",
-      "name": "Boss Varkul, Cobalt Kobold Lord 3D",
+      "name": "Boss Varkul, Cobalt Lord 3D (V2)",
       "subcategory": "modelos3d",
       "type": "3d",
       "animated": true,
@@ -435,11 +435,11 @@
       "imagePath": "assets/modelos3d/boss-varkul-3d/thumbnail.png",
       "modelPath": "assets/modelos3d/boss-varkul-3d/boss-varkul-3d.glb",
       "sourceRepoPath": "assets-src/anime-dungeoncrawler/modelos3d/boss-varkul-3d.asset.js",
-      "validatedHash": "ee50ed0c08961d889abbd78b0922e496f750671a5739d547f09083bd3306a615"
+      "validatedHash": "a849470165e33595cccb077ebb5fa4d351fd300911ad03b10e0d7499178bbcd1"
     },
     {
       "id": "hero-swordsman-3d",
-      "name": "Hero Swordsman 3D (Aincrad)",
+      "name": "Hero Swordsman 3D (Aincrad V2)",
       "subcategory": "modelos3d",
       "type": "3d",
       "animated": true,
@@ -450,7 +450,22 @@
       "imagePath": "assets/modelos3d/hero-swordsman-3d/thumbnail.png",
       "modelPath": "assets/modelos3d/hero-swordsman-3d/hero-swordsman-3d.glb",
       "sourceRepoPath": "assets-src/anime-dungeoncrawler/modelos3d/hero-swordsman-3d.asset.js",
-      "validatedHash": "ca83faffe101406204d2655bd6eadefda6d97a0f382f89392e8e5d023a62ec83"
+      "validatedHash": "68cde8043bb9078d3550f6239452182ec6045951de323d6050837100b8b365b0"
+    },
+    {
+      "id": "kobold-executioner-3d",
+      "name": "Kobold Executioner Elite 3D",
+      "subcategory": "modelos3d",
+      "type": "3d",
+      "animated": true,
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "frames": 24,
+      "fps": 24,
+      "imagePath": "assets/modelos3d/kobold-executioner-3d/thumbnail.png",
+      "modelPath": "assets/modelos3d/kobold-executioner-3d/kobold-executioner-3d.glb",
+      "sourceRepoPath": "assets-src/anime-dungeoncrawler/modelos3d/kobold-executioner-3d.asset.js",
+      "validatedHash": "c8307f5dbcccad2fca4629e79c998ef119721b290766b8f1834cb061309a5e02"
     },
     {
       "id": "kobold-scout-3d",
@@ -481,6 +496,51 @@
       "modelPath": "assets/modelos3d/kobold-sentinel-3d/kobold-sentinel-3d.glb",
       "sourceRepoPath": "assets-src/anime-dungeoncrawler/modelos3d/kobold-sentinel-3d.asset.js",
       "validatedHash": "bb418e953fa1ea2665c381a4d41e04b2bdb0681b3b4144d27b0e1187ccf47e9d"
+    },
+    {
+      "id": "npc-blacksmith-3d",
+      "name": "Garrick, Ferreiro de Ferroluz 3D",
+      "subcategory": "modelos3d",
+      "type": "3d",
+      "animated": true,
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "frames": 24,
+      "fps": 24,
+      "imagePath": "assets/modelos3d/npc-blacksmith-3d/thumbnail.png",
+      "modelPath": "assets/modelos3d/npc-blacksmith-3d/npc-blacksmith-3d.glb",
+      "sourceRepoPath": "assets-src/anime-dungeoncrawler/modelos3d/npc-blacksmith-3d.asset.js",
+      "validatedHash": "b6dffa18adf6129a97ade9a93b314d44b3cfa6394f018b74d8c7d6bb45ee801b"
+    },
+    {
+      "id": "npc-crystal-merchant-3d",
+      "name": "Sera, Mercadora de Cristais 3D",
+      "subcategory": "modelos3d",
+      "type": "3d",
+      "animated": true,
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "frames": 24,
+      "fps": 24,
+      "imagePath": "assets/modelos3d/npc-crystal-merchant-3d/thumbnail.png",
+      "modelPath": "assets/modelos3d/npc-crystal-merchant-3d/npc-crystal-merchant-3d.glb",
+      "sourceRepoPath": "assets-src/anime-dungeoncrawler/modelos3d/npc-crystal-merchant-3d.asset.js",
+      "validatedHash": "fdf060d5e471c283753daf0c1d5b2890aeded7e96a16ae967bf3994b4779dc2a"
+    },
+    {
+      "id": "npc-vanguard-scout-3d",
+      "name": "Kaelen, Batedor da Vanguard 3D",
+      "subcategory": "modelos3d",
+      "type": "3d",
+      "animated": true,
+      "frameWidth": 512,
+      "frameHeight": 512,
+      "frames": 24,
+      "fps": 24,
+      "imagePath": "assets/modelos3d/npc-vanguard-scout-3d/thumbnail.png",
+      "modelPath": "assets/modelos3d/npc-vanguard-scout-3d/npc-vanguard-scout-3d.glb",
+      "sourceRepoPath": "assets-src/anime-dungeoncrawler/modelos3d/npc-vanguard-scout-3d.asset.js",
+      "validatedHash": "c7c61732bb06560395a21363bc4fb118ef78adc7aa85a43c7faca187dada5ef2"
     },
     {
       "id": "prop-boss-portal-3d",

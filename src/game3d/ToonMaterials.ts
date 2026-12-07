@@ -8,10 +8,10 @@ let cachedGradientMap: THREE.DataTexture | null = null;
 export function getAnimeToonGradientMap(): THREE.DataTexture {
   if (cachedGradientMap) return cachedGradientMap;
   const bands = new Uint8Array([
-    68, 68, 82, 255,     // Sombra profunda fria
-    132, 136, 152, 255,  // Meio-tom sombreado
-    208, 212, 224, 255,  // Luz principal
-    255, 255, 255, 255,  // Highlight anime
+    126, 136, 172, 255,  // Sombra anime azul-lavanda (nunca preto chapado!)
+    176, 186, 212, 255,  // Meio-tom suave
+    226, 232, 245, 255,  // Luz principal
+    255, 255, 255, 255,  // Highlight anime nítido
   ]);
   const tex = new THREE.DataTexture(bands, 4, 1, THREE.RGBAFormat);
   tex.minFilter = THREE.NearestFilter;
