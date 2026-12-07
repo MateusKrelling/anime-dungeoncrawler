@@ -51,6 +51,12 @@ export interface BossDefinition {
   lastAttackBonusItemId: string;
 }
 
+export interface EquippedSlots {
+  weapon?: string;
+  armor?: string;
+  accessory?: string;
+}
+
 export interface SaveSlotData {
   slotId: string;
   playerName: string;
@@ -62,6 +68,10 @@ export interface SaveSlotData {
   skillPoints: number;
   attributes: BaseAttributes;
   unlockedSkills: string[];
+  inventory: Record<string, number>;
+  equipped: EquippedSlots;
+  refinements: Record<string, number>;
+  bestiaryKills: Record<string, number>;
   discoveredLoreIds: string[];
   defeatedBossIds: string[];
   updatedAt: string;

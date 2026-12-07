@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <radialGradient id="ed-aura" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
+      <stop offset="60%" stop-color="#1d4ed8" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="ed-leather" x1="10%" y1="0%" x2="90%" y2="100%">
+      <stop offset="0%" stop-color="#92400e" />
+      <stop offset="45%" stop-color="#78350f" />
+      <stop offset="100%" stop-color="#451a03" />
+    </linearGradient>
+
+    <linearGradient id="ed-spine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#451a03" />
+      <stop offset="50%" stop-color="#78350f" />
+      <stop offset="100%" stop-color="#291202" />
+    </linearGradient>
+
+    <linearGradient id="ed-brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a" />
+      <stop offset="50%" stop-color="#d97706" />
+      <stop offset="100%" stop-color="#78350f" />
+    </linearGradient>
+
+    <linearGradient id="ed-vanguard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe" />
+      <stop offset="45%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+
+    <filter id="ed-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Subtle Vanguard quest aura -->
+  <circle cx="24" cy="24" r="22" fill="url(#ed-aura)" />
+
+  <!-- Slightly tilted leather diary -->
+  <g transform="rotate(-7 24 24)">
+    <!-- Back cover shadow & parchment page block -->
+    <rect
+      x="11"
+      y="8.5"
+      width="27.5"
+      height="34"
+      rx="2.2"
+      fill="#291202"
+      stroke="#0f172a"
+      stroke-width="1.4"
+    />
+    <!-- Cream parchment pages along right & bottom -->
+    <polygon
+      points="12,38.5 36.5,38.5 36.5,10 38.2,11.5 38.2,41.2 13.5,41.2"
+      fill="#fef3c7"
+      stroke="#78350f"
+      stroke-width="0.7"
+    />
+    <line x1="13.5" y1="39.8" x2="37.2" y2="39.8" stroke="#d97706" stroke-width="0.6" stroke-opacity="0.65" />
+    <line x1="37.3" y1="12" x2="37.3" y2="39.8" stroke="#d97706" stroke-width="0.6" stroke-opacity="0.65" />
+
+    <!-- Front worn leather cover -->
+    <rect
+      x="9.5"
+      y="6.5"
+      width="27"
+      height="32.5"
+      rx="2"
+      fill="url(#ed-leather)"
+      stroke="#1c1917"
+      stroke-width="1.5"
+    />
+
+    <!-- Ribbed leather spine -->
+    <rect x="9.5" y="6.5" width="5.2" height="32.5" rx="1.4" fill="url(#ed-spine)" stroke="#1c1917" stroke-width="1.2" />
+    <g stroke="#b45309" stroke-width="1" stroke-opacity="0.65">
+      <line x1="10.2" y1="12" x2="14.2" y2="12" />
+      <line x1="10.2" y1="22.8" x2="14.2" y2="22.8" />
+      <line x1="10.2" y1="33.5" x2="14.2" y2="33.5" />
+    </g>
+
+    <!-- Worn leather scuffs & stitched inner border -->
+    <rect
+      x="16.5"
+      y="9.2"
+      width="17.8"
+      height="27"
+      rx="1"
+      fill="none"
+      stroke="#b45309"
+      stroke-opacity="0.55"
+      stroke-width="0.75"
+      stroke-dasharray="2.5 1.8"
+    />
+    <path d="M 18 12.5 L 22 14" stroke="#b45309" stroke-width="0.7" stroke-opacity="0.55" stroke-linecap="round" />
+    <path d="M 28 33 L 32.5 31.2" stroke="#451a03" stroke-width="0.9" stroke-opacity="0.7" stroke-linecap="round" />
+
+    <!-- Brass corner protectors -->
+    <polygon points="31.5,6.5 36.5,6.5 36.5,11.5" fill="url(#ed-brass)" stroke="#1c1917" stroke-width="0.9" stroke-linejoin="round" />
+    <polygon points="31.5,39 36.5,39 36.5,34" fill="url(#ed-brass)" stroke="#1c1917" stroke-width="0.9" stroke-linejoin="round" />
+
+    <!-- Blue Vanguard emblem seal in center of cover -->
+    <g filter="url(#ed-glow)">
+      <polygon
+        points="25.4,15 31.2,18.2 31.2,24.8 25.4,29.5 19.6,24.8 19.6,18.2"
+        fill="#0f172a"
+        stroke="url(#ed-vanguard)"
+        stroke-width="1.35"
+        stroke-linejoin="round"
+      />
+      <!-- Stylized Vanguard 'V' winged chevron -->
+      <polygon
+        points="21.6,18.6 23.6,18.6 25.4,23.6 27.2,18.6 29.2,18.6 25.4,26.8"
+        fill="url(#ed-vanguard)"
+      />
+      <circle cx="25.4" cy="18.2" r="1.15" fill="#e0f2fe" />
+    </g>
+
+    <!-- Metallic side clasp strap & buckle -->
+    <rect
+      x="33.2"
+      y="20.2"
+      width="6.4"
+      height="5.2"
+      rx="1.1"
+      fill="url(#ed-brass)"
+      stroke="#1c1917"
+      stroke-width="1.2"
+    />
+    <circle cx="35.6" cy="22.8" r="1.1" fill="#fef3c7" stroke="#78350f" stroke-width="0.6" />
+  </g>
+
+  <!-- Subtle quest-item highlight sparkle -->
+  <path d="M10 10.5 L10.7 12.3 L12.5 13 L10.7 13.7 L10 15.5 L9.3 13.7 L7.5 13 L9.3 12.3 Z" fill="#bae6fd" />
+</svg>

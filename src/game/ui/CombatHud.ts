@@ -5,6 +5,7 @@ import {
   type SkillSlotHudState,
 } from '@/game/events/EventBus';
 import { playerBuildStore } from '@/game/systems/PlayerBuildStore';
+import { gameSession } from '@/game/systems/GameSession';
 
 const HUD_STYLE_ID = 'aethelgard-combat-hud-styles';
 
@@ -246,6 +247,89 @@ const HUD_CSS = `
   background: linear-gradient(135deg, rgba(56, 189, 248, 0.42), rgba(15, 23, 42, 0.92));
   box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
   transform: translateY(-1px);
+}
+
+.sao-top-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.sao-col-pill {
+  padding: 6px 12px;
+  background: rgba(10, 18, 36, 0.88);
+  border: 1px solid rgba(250, 204, 21, 0.65);
+  border-right: 3px solid #facc15;
+  color: #fde047;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.sao-crystals-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.sao-crystal-slot {
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  background: rgba(10, 18, 36, 0.86);
+  border: 1px solid rgba(56, 189, 248, 0.48);
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  transition: background 120ms ease, transform 90ms ease, opacity 120ms ease;
+}
+
+.sao-crystal-slot:hover:not(.empty) {
+  background: rgba(56, 189, 248, 0.25);
+  transform: translateY(-1px);
+}
+
+.sao-crystal-slot.empty {
+  opacity: 0.42;
+  border-color: rgba(148, 163, 184, 0.28);
+}
+
+.sao-crystal-key {
+  padding: 1px 5px;
+  background: rgba(56, 189, 248, 0.22);
+  border: 1px solid rgba(56, 189, 248, 0.7);
+  color: #f8fafc;
+  font-size: 10px;
+}
+
+.sao-crystal-slot.heal .sao-crystal-key {
+  border-color: #4ade80;
+  background: rgba(34, 197, 94, 0.24);
+  color: #bbf7d0;
+}
+
+.sao-crystal-slot.antidote .sao-crystal-key {
+  border-color: #c084fc;
+  background: rgba(168, 85, 247, 0.24);
+  color: #f3e8ff;
+}
+
+.sao-crystal-slot.teleport .sao-crystal-key {
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.24);
+  color: #e0f2fe;
+}
+
+.sao-crystal-qty {
+  color: #fde047;
+  font-size: 12px;
 }
 
 .sao-tree-badge {
@@ -599,6 +683,10 @@ export class CombatHud {
   private comboBoxEl: HTMLDivElement | null = null;
   private comboNumEl: HTMLDivElement | null = null;
   private treePointsBadgeEl: HTMLSpanElement | null = null;
+  private colPillEl: HTMLSpanElement | null = null;
+  private crystalHealBtn: HTMLButtonElement | null = null;
+  private crystalAntidoteBtn: HTMLButtonElement | null = null;
+  private crystalTeleportBtn: HTMLButtonElement | null = null;
   private toastEl: HTMLDivElement | null = null;
   private parryBannerEl: HTMLDivElement | null = null;
   private parrySubEl: HTMLDivElement | null = null;
@@ -665,10 +753,16 @@ export class CombatHud {
             <div class="sao-arena-title">ANDAR 1 • CATACUMBAS DE VALBANNA</div>
             <div class="sao-enemy-counter" data-role="enemy-counter">INIMIGOS: <span>3</span> / 3</div>
           </div>
-          <button type="button" class="sao-tree-btn" data-action="open-skill-tree">
-            <span>ÁRVORE [T]</span>
-            <span class="sao-tree-badge" data-role="tree-points-badge" style="display:none">0</span>
-          </button>
+          <div class="sao-top-actions">
+            <span class="sao-col-pill" data-role="col-pill">0 COL</span>
+            <button type="button" class="sao-tree-btn" data-action="open-rpg-menu" style="border-color:rgba(250,204,21,0.72);border-right-color:#facc15;">
+              <span>MENU [I]</span>
+            </button>
+            <button type="button" class="sao-tree-btn" data-action="open-skill-tree">
+              <span>ÁRVORE [T]</span>
+              <span class="sao-tree-badge" data-role="tree-points-badge" style="display:none">0</span>
+            </button>
+          </div>
           <div class="sao-combo-box" data-role="combo-box">
             <div class="sao-combo-num" data-role="combo-num">0</div>
             <div class="sao-combo-label">HIT COMBO</div>
@@ -684,14 +778,33 @@ export class CombatHud {
       </div>
 
       <div class="sao-bottom-area">
+        <div class="sao-crystals-row">
+          <button type="button" class="sao-crystal-slot heal" data-action="use-crystal" data-item-id="item-healing-crystal">
+            <span class="sao-crystal-key">H</span>
+            <span>CURA</span>
+            <span class="sao-crystal-qty" data-role="qty-heal">x0</span>
+          </button>
+          <button type="button" class="sao-crystal-slot antidote" data-action="use-crystal" data-item-id="item-antidote-crystal">
+            <span class="sao-crystal-key">C</span>
+            <span>ANTÍDOTO</span>
+            <span class="sao-crystal-qty" data-role="qty-antidote">x0</span>
+          </button>
+          <button type="button" class="sao-crystal-slot teleport" data-action="use-crystal" data-item-id="item-teleport-crystal">
+            <span class="sao-crystal-key">V</span>
+            <span>TELEPORTE</span>
+            <span class="sao-crystal-qty" data-role="qty-teleport">x0</span>
+          </button>
+        </div>
         <div class="sao-skills-row" data-role="skills-row"></div>
         <div class="sao-controls-bar">
           <span><b>WASD</b> Mover</span> •
           <span><b>Click / J</b> Leve</span> •
           <span><b>K</b> Pesado</span> •
-          <span><b>Q / E / R / F</b> Sword Skills</span> •
+          <span><b>Q / E / R / F</b> Skills</span> •
           <span><b>Space</b> Esquiva</span> •
-          <span><b>RightClick / L</b> Parry / Bloqueio</span> •
+          <span><b>RightClick / L</b> Parry</span> •
+          <span><b>H/C/V</b> Cristais</span> •
+          <span><b>I</b> Menu</span> •
           <span><b>T</b> Árvore</span>
         </div>
       </div>
@@ -723,6 +836,10 @@ export class CombatHud {
     this.comboBoxEl = container.querySelector('[data-role="combo-box"]');
     this.comboNumEl = container.querySelector('[data-role="combo-num"]');
     this.treePointsBadgeEl = container.querySelector('[data-role="tree-points-badge"]');
+    this.colPillEl = container.querySelector('[data-role="col-pill"]');
+    this.crystalHealBtn = container.querySelector<HTMLButtonElement>('[data-item-id="item-healing-crystal"]');
+    this.crystalAntidoteBtn = container.querySelector<HTMLButtonElement>('[data-item-id="item-antidote-crystal"]');
+    this.crystalTeleportBtn = container.querySelector<HTMLButtonElement>('[data-item-id="item-teleport-crystal"]');
     this.toastEl = container.querySelector('[data-role="toast"]');
     this.parryBannerEl = container.querySelector('[data-role="parry-banner"]');
     this.parrySubEl = container.querySelector('[data-role="parry-sub"]');
@@ -736,6 +853,7 @@ export class CombatHud {
     const restartBtn = container.querySelector<HTMLButtonElement>('[data-action="restart"]');
     const titleBtn = container.querySelector<HTMLButtonElement>('[data-action="title"]');
     const treeBtn = container.querySelector<HTMLButtonElement>('[data-action="open-skill-tree"]');
+    const rpgBtn = container.querySelector<HTMLButtonElement>('[data-action="open-rpg-menu"]');
 
     restartBtn?.addEventListener('click', () => {
       eventBus.emit('combat:action-request', { action: 'restart' });
@@ -746,8 +864,22 @@ export class CombatHud {
     treeBtn?.addEventListener('click', () => {
       eventBus.emit('ui:toggle-skill-tree', {});
     });
+    rpgBtn?.addEventListener('click', () => {
+      eventBus.emit('ui:toggle-rpg-menu', {});
+    });
+
+    const crystalBtns = [this.crystalHealBtn, this.crystalAntidoteBtn, this.crystalTeleportBtn];
+    for (const btn of crystalBtns) {
+      btn?.addEventListener('click', () => {
+        const itemId = btn.dataset.itemId;
+        if (itemId) {
+          eventBus.emit('combat:use-consumable', { itemId });
+        }
+      });
+    }
 
     this.updateTreePointsBadge(playerBuildStore.getState().availablePoints);
+    this.updateSessionHud();
 
     this.unsubscribers.push(
       eventBus.on('combat:hud-update', (payload) => this.updateStats(payload)),
@@ -757,6 +889,7 @@ export class CombatHud {
       ),
       eventBus.on('combat:outcome', (payload) => this.showOutcome(payload)),
       eventBus.on('build:changed', ({ state }) => this.updateTreePointsBadge(state.availablePoints)),
+      eventBus.on('session:changed', () => this.updateSessionHud()),
       eventBus.on('ui:notification', ({ message, tone }) => this.showToast(message, tone))
     );
   }
@@ -942,6 +1075,29 @@ export class CombatHud {
     } else {
       this.treePointsBadgeEl.style.display = 'none';
     }
+  }
+
+  private updateSessionHud(): void {
+    const save = gameSession.getActiveSave();
+    if (this.colPillEl) {
+      this.colPillEl.textContent = `${save.col} COL`;
+    }
+
+    const updateCrystal = (
+      btn: HTMLButtonElement | null,
+      qtyRole: string,
+      itemId: string
+    ): void => {
+      if (!btn) return;
+      const qty = save.inventory[itemId] ?? 0;
+      const qtyEl = btn.querySelector<HTMLSpanElement>(`[data-role="${qtyRole}"]`);
+      if (qtyEl) qtyEl.textContent = `x${qty}`;
+      btn.classList.toggle('empty', qty <= 0);
+    };
+
+    updateCrystal(this.crystalHealBtn, 'qty-heal', 'item-healing-crystal');
+    updateCrystal(this.crystalAntidoteBtn, 'qty-antidote', 'item-antidote-crystal');
+    updateCrystal(this.crystalTeleportBtn, 'qty-teleport', 'item-teleport-crystal');
   }
 
   private showToast(message: string, tone: 'info' | 'warning' | 'danger' | 'loot'): void {

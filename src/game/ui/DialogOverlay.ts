@@ -2,12 +2,18 @@ const DIALOG_STYLE_ID = 'aethelgard-dialog-overlay-styles';
 
 export type DialogKind = 'npc' | 'diary' | 'rumor_board' | 'system';
 
+export interface DialogActionButton {
+  label: string;
+  onClick: () => void;
+}
+
 export interface DialogContent {
   kind: DialogKind;
   name: string;
   title: string;
   lines: string[];
   footer?: string;
+  actionButton?: DialogActionButton;
 }
 
 const DIALOG_CSS = `
@@ -189,6 +195,8 @@ export class DialogOverlay {
   private titleEl: HTMLDivElement | null = null;
   private bodyEl: HTMLDivElement | null = null;
   private footerEl: HTMLDivElement | null = null;
+  private actionBtnEl: HTMLButtonElement | null = null;
+  private actionBtnHandler: (() => void) | null = null;
   private openState = false;
   private openedAtMs = 0;
   private onCloseCallback: (() => void) | null = null;
@@ -221,6 +229,7 @@ export class DialogOverlay {
         <div class="sao-dialog-body" data-role="dialog-body"></div>
         <div class="sao-dialog-footer-row">
           <div class="sao-dialog-footer-meta" data-role="dialog-footer"></div>
+          <button type="button" class="sao-dialog-close-btn" data-action="dialog-extra" style="display:none;border-color:#facc15;background:rgba(202,138,4,0.3);color:#fef08a;"></button>
         </div>
       </div>
     `;
@@ -233,9 +242,15 @@ export class DialogOverlay {
     this.titleEl = backdrop.querySelector('[data-role="dialog-title"]');
     this.bodyEl = backdrop.querySelector('[data-role="dialog-body"]');
     this.footerEl = backdrop.querySelector('[data-role="dialog-footer"]');
+    this.actionBtnEl = backdrop.querySelector<HTMLButtonElement>('[data-action="dialog-extra"]');
 
     const closeBtn = backdrop.querySelector<HTMLButtonElement>('[data-action="close-dialog"]');
     closeBtn?.addEventListener('click', () => this.close());
+    this.actionBtnEl?.addEventListener('click', () => {
+      const handler = this.actionBtnHandler;
+      this.close();
+      if (handler) handler();
+    });
     backdrop.addEventListener('click', (ev) => {
       if (ev.target === backdrop) {
         this.close();
@@ -283,6 +298,17 @@ export class DialogOverlay {
 
     this.footerEl.textContent = content.footer ?? 'PRESSIONE [E], [F] OU [ESC] PARA FECHAR';
 
+    if (this.actionBtnEl) {
+      if (content.actionButton) {
+        this.actionBtnEl.textContent = content.actionButton.label;
+        this.actionBtnEl.style.display = 'inline-flex';
+        this.actionBtnHandler = content.actionButton.onClick;
+      } else {
+        this.actionBtnEl.style.display = 'none';
+        this.actionBtnHandler = null;
+      }
+    }
+
     this.onCloseCallback = onClose ?? null;
     this.openState = true;
     this.openedAtMs = performance.now();
@@ -292,6 +318,7 @@ export class DialogOverlay {
   close(): void {
     if (!this.openState) return;
     this.openState = false;
+    this.actionBtnHandler = null;
     this.backdrop?.classList.remove('open');
     const cb = this.onCloseCallback;
     this.onCloseCallback = null;

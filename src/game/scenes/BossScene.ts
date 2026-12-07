@@ -38,10 +38,12 @@ import {
 } from '@/game/systems/CombatFormulas';
 import { eventBus, type SkillSlotHudState } from '@/game/events/EventBus';
 import { playerBuildStore } from '@/game/systems/PlayerBuildStore';
+import { gameSession } from '@/game/systems/GameSession';
 import type { AggregatedSkillBonuses } from '@/game/systems/SkillTreeEngine';
 import { CombatHud } from '@/game/ui/CombatHud';
 import { BossHud, type BossHudStatePayload } from '@/game/ui/BossHud';
 import { skillTreeOverlay } from '@/game/ui/SkillTreeOverlay';
+import { rpgMenuOverlay } from '@/game/ui/RpgMenuOverlay';
 
 interface BossesDataFile {
   schemaVersion: number;
@@ -469,6 +471,9 @@ export class BossScene extends Phaser.Scene {
   private combatEnded = false;
   private hudEmitAccumulatorMs = 0;
 
+  private unsubSession: (() => void) | null = null;
+  private unsubConsumable: (() => void) | null = null;
+
   // Input
   private keys!: {
     w: Phaser.Input.Keyboard.Key;
@@ -487,6 +492,10 @@ export class BossScene extends Phaser.Scene {
     r: Phaser.Input.Keyboard.Key;
     f: Phaser.Input.Keyboard.Key;
     t: Phaser.Input.Keyboard.Key;
+    i: Phaser.Input.Keyboard.Key;
+    h: Phaser.Input.Keyboard.Key;
+    c: Phaser.Input.Keyboard.Key;
+    v: Phaser.Input.Keyboard.Key;
     one: Phaser.Input.Keyboard.Key;
     two: Phaser.Input.Keyboard.Key;
     three: Phaser.Input.Keyboard.Key;
@@ -503,6 +512,7 @@ export class BossScene extends Phaser.Scene {
 
   create(): void {
     skillTreeOverlay.ensureMounted();
+    rpgMenuOverlay.ensureMounted();
     this.resetState();
     this.ensureDummyPhysicsTexture();
     this.buildBossChamber();
@@ -572,8 +582,11 @@ export class BossScene extends Phaser.Scene {
   private recalculatePlayerStats(preserveCurrentResources: boolean): void {
     const prevStats = this.playerStats;
     this.skillBonuses = playerBuildStore.getBonuses();
+    const eqBonuses = gameSession.getEquipmentBonuses();
 
     this.playerStats = computeDerivedStats(DEFAULT_PLAYER_ATTRIBUTES, {
+      weaponBaseAtk: 24 + eqBonuses.atkBonus,
+      armorTotalDef: 18 + eqBonuses.defBonus,
       equipHp: this.skillBonuses.maxHpFlat,
       equipStamina: this.skillBonuses.maxStaminaFlat,
       equipSp: this.skillBonuses.maxSpFlat,
@@ -1105,6 +1118,10 @@ export class BossScene extends Phaser.Scene {
       r: kb.addKey(Phaser.Input.Keyboard.KeyCodes.R),
       f: kb.addKey(Phaser.Input.Keyboard.KeyCodes.F),
       t: kb.addKey(Phaser.Input.Keyboard.KeyCodes.T),
+      i: kb.addKey(Phaser.Input.Keyboard.KeyCodes.I),
+      h: kb.addKey(Phaser.Input.Keyboard.KeyCodes.H),
+      c: kb.addKey(Phaser.Input.Keyboard.KeyCodes.C),
+      v: kb.addKey(Phaser.Input.Keyboard.KeyCodes.V),
       one: kb.addKey(Phaser.Input.Keyboard.KeyCodes.ONE),
       two: kb.addKey(Phaser.Input.Keyboard.KeyCodes.TWO),
       three: kb.addKey(Phaser.Input.Keyboard.KeyCodes.THREE),
@@ -1119,7 +1136,7 @@ export class BossScene extends Phaser.Scene {
     });
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      if (this.combatEnded || skillTreeOverlay.isOpen()) return;
+      if (this.combatEnded || skillTreeOverlay.isOpen() || rpgMenuOverlay.isOpen()) return;
       this.lastPointerWorld.set(pointer.worldX, pointer.worldY);
       this.pointerActive = true;
 
@@ -1148,6 +1165,10 @@ export class BossScene extends Phaser.Scene {
     this.bossHud = new BossHud();
     this.bossHud.mount();
     this.bossHud.onAction((action) => {
+      if (gameSession.isActiveSlotDead()) {
+        this.scene.start('TitleScene');
+        return;
+      }
       if (action === 'retry') {
         this.scene.restart();
       } else if (action === 'valbanna') {
@@ -1158,10 +1179,10 @@ export class BossScene extends Phaser.Scene {
     });
 
     this.unsubAction = eventBus.on('combat:action-request', ({ action }) => {
-      if (action === 'restart') {
-        this.scene.restart();
-      } else if (action === 'title') {
+      if (gameSession.isActiveSlotDead() || action === 'title') {
         this.scene.start('TitleScene');
+      } else if (action === 'restart') {
+        this.scene.restart();
       }
     });
 
@@ -1169,6 +1190,65 @@ export class BossScene extends Phaser.Scene {
       this.recalculatePlayerStats(true);
       this.emitHudState();
     });
+
+    this.unsubSession = eventBus.on('session:changed', () => {
+      this.recalculatePlayerStats(true);
+      this.emitHudState();
+    });
+
+    this.unsubConsumable = eventBus.on('combat:use-consumable', ({ itemId }) => {
+      this.tryUseConsumable(itemId);
+    });
+  }
+
+  private tryUseConsumable(itemId: string): void {
+    if (this.combatEnded || this.playerState === 'dead') return;
+
+    if (itemId === 'item-teleport-crystal') {
+      // Zona Anti-Cristal fiel ao GDD — não consome o cristal e exibe aviso
+      this.cameras.main.shake(160, 0.005);
+      eventBus.emit('ui:notification', {
+        message: 'ZONA ANTI-CRISTAL! TELEPORTE BLOQUEADO!',
+        tone: 'danger',
+      });
+      return;
+    }
+
+    if (itemId === 'item-healing-crystal') {
+      if (this.playerHp >= this.playerStats.maxHp) {
+        eventBus.emit('ui:notification', { message: 'HP JÁ ESTÁ NO MÁXIMO', tone: 'info' });
+        return;
+      }
+      const res = gameSession.consumeItem(itemId);
+      if (!res.success) {
+        eventBus.emit('ui:notification', { message: 'SEM CRISTAIS DE CURA NO INVENTÁRIO!', tone: 'warning' });
+        return;
+      }
+      const healAmount = Math.ceil(this.playerStats.maxHp * 0.55);
+      this.playerHp = Math.min(this.playerStats.maxHp, this.playerHp + healAmount);
+      this.cameras.main.flash(220, 34, 197, 94);
+      eventBus.emit('ui:notification', { message: `CRISTAL DE CURA USADO (+${healAmount} HP)`, tone: 'info' });
+      this.emitHudState();
+      return;
+    }
+
+    if (itemId === 'item-antidote-crystal') {
+      const res = gameSession.consumeItem(itemId);
+      if (!res.success) {
+        eventBus.emit('ui:notification', { message: 'SEM CRISTAIS ANTÍDOTO NO INVENTÁRIO!', tone: 'warning' });
+        return;
+      }
+      const healAmount = Math.ceil(this.playerStats.maxHp * 0.15);
+      this.playerHp = Math.min(this.playerStats.maxHp, this.playerHp + healAmount);
+      this.playerPoise = this.playerStats.maxPoise;
+      if (this.playerState === 'guard_break') {
+        this.playerState = 'idle';
+        this.playerStateTimerMs = 0;
+      }
+      this.cameras.main.flash(200, 192, 132, 252);
+      eventBus.emit('ui:notification', { message: `CRISTAL ANTÍDOTO: PURIFICADO (+${healAmount} HP)`, tone: 'info' });
+      this.emitHudState();
+    }
   }
 
   private returnToValbanna(): void {
@@ -1185,6 +1265,14 @@ export class BossScene extends Phaser.Scene {
     if (this.unsubBuild) {
       this.unsubBuild();
       this.unsubBuild = null;
+    }
+    if (this.unsubSession) {
+      this.unsubSession();
+      this.unsubSession = null;
+    }
+    if (this.unsubConsumable) {
+      this.unsubConsumable();
+      this.unsubConsumable = null;
     }
     if (this.unsubAction) {
       this.unsubAction();
@@ -1204,13 +1292,19 @@ export class BossScene extends Phaser.Scene {
   update(_time: number, rawDelta: number): void {
     const delta = Math.min(rawDelta, 50);
 
-    if (skillTreeOverlay.isOpen()) {
+    if (skillTreeOverlay.isOpen() || rpgMenuOverlay.isOpen()) {
       this.pauseAllBodies();
       return;
     }
 
     if (Phaser.Input.Keyboard.JustDown(this.keys.t)) {
       eventBus.emit('ui:toggle-skill-tree', { open: true });
+      this.pauseAllBodies();
+      return;
+    }
+
+    if (Phaser.Input.Keyboard.JustDown(this.keys.i)) {
+      eventBus.emit('ui:toggle-rpg-menu', { open: true });
       this.pauseAllBodies();
       return;
     }
@@ -1222,6 +1316,13 @@ export class BossScene extends Phaser.Scene {
     }
 
     if (!this.combatEnded) {
+      if (Phaser.Input.Keyboard.JustDown(this.keys.h)) {
+        this.tryUseConsumable('item-healing-crystal');
+      } else if (Phaser.Input.Keyboard.JustDown(this.keys.c)) {
+        this.tryUseConsumable('item-antidote-crystal');
+      } else if (Phaser.Input.Keyboard.JustDown(this.keys.v)) {
+        this.tryUseConsumable('item-teleport-crystal');
+      }
       this.combatElapsedMs += delta;
       this.handleKeyboardTriggers();
       this.updatePlayer(delta);
@@ -3103,10 +3204,13 @@ export class BossScene extends Phaser.Scene {
       this.igniteAscensionPortal();
     });
 
-    // Recompensa: +3 Pontos de Habilidade no playerBuildStore
+    // Recompensa: +3 Pontos de Habilidade, Bestiário, 600 Col, 2x Fragmento de Cobalto e Last Attack Bonus (equip-coat-of-midnight)
+    gameSession.recordBossDefeat(boss.def.id, 600, boss.def.lastAttackBonusItemId || 'equip-coat-of-midnight', [
+      { itemId: 'mat-cobalt-shard', qty: 2 },
+    ]);
     playerBuildStore.addPoints(3);
     eventBus.emit('ui:notification', {
-      message: 'LAST ATTACK BONUS: SOBRETUDO DA MEIA-NOITE • +3 PONTOS DE HABILIDADE!',
+      message: 'LAST ATTACK BONUS: MANTO DA MEIA-NOITE • +600 COL • +3 PONTOS DE HABILIDADE!',
       tone: 'loot',
     });
 
@@ -3117,8 +3221,8 @@ export class BossScene extends Phaser.Scene {
       this.bossHud?.showVictory({
         bossName: boss.def.name,
         bossTitle: boss.def.title,
-        lastAttackBonusName: 'Sobretudo da Meia-Noite (Relíquia)',
-        lastAttackBonusStats: 'DEF +42 • MaxHP +55 • AGI +4 • +10% Janela de Esquiva',
+        lastAttackBonusName: 'Manto da Meia-Noite (Épico)',
+        lastAttackBonusStats: 'DEF +24 • ATK +8 • Adicionado ao Inventário [I]',
         skillPointsAwarded: 3,
         colReward: 600,
         expReward: 450,
@@ -3136,6 +3240,19 @@ export class BossScene extends Phaser.Scene {
     this.playerVisual.setVisible(false);
     this.playerAuraGfx.clear();
     this.spawnDeathShatterVfx(this.playerBody.x, this.playerBody.y, 0x38bdf8, 1.2);
+
+    const deathOutcome = gameSession.handlePlayerDeath();
+    if (deathOutcome.isHardcorePermadeath) {
+      eventBus.emit('ui:notification', {
+        message: 'AINCRAD HARDCORE — PERMADEATH! SEU PERSONAGEM FOI PERDIDO PARA SEMPRE.',
+        tone: 'danger',
+      });
+    } else {
+      eventBus.emit('ui:notification', {
+        message: `LETHAL STANDARD — VOCÊ PERDEU ${deathOutcome.lostCol} COL (35%).`,
+        tone: 'warning',
+      });
+    }
 
     this.emitHudState();
     this.emitBossHudState();

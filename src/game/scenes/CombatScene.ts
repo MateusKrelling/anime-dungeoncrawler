@@ -36,9 +36,11 @@ import {
 } from '@/game/systems/CombatFormulas';
 import { eventBus, type SkillSlotHudState } from '@/game/events/EventBus';
 import { playerBuildStore } from '@/game/systems/PlayerBuildStore';
+import { gameSession } from '@/game/systems/GameSession';
 import type { AggregatedSkillBonuses } from '@/game/systems/SkillTreeEngine';
 import { CombatHud } from '@/game/ui/CombatHud';
 import { skillTreeOverlay } from '@/game/ui/SkillTreeOverlay';
+import { rpgMenuOverlay } from '@/game/ui/RpgMenuOverlay';
 
 interface EnemiesDataFile {
   schemaVersion: number;
@@ -382,6 +384,9 @@ export class CombatScene extends Phaser.Scene {
   private enemies: EnemyEntity[] = [];
   private nextEnemyUid = 1;
 
+  private unsubSession: (() => void) | null = null;
+  private unsubConsumable: (() => void) | null = null;
+
   // Controles
   private keys!: {
     w: Phaser.Input.Keyboard.Key;
@@ -400,6 +405,10 @@ export class CombatScene extends Phaser.Scene {
     r: Phaser.Input.Keyboard.Key;
     f: Phaser.Input.Keyboard.Key;
     t: Phaser.Input.Keyboard.Key;
+    i: Phaser.Input.Keyboard.Key;
+    h: Phaser.Input.Keyboard.Key;
+    c: Phaser.Input.Keyboard.Key;
+    v: Phaser.Input.Keyboard.Key;
     one: Phaser.Input.Keyboard.Key;
     two: Phaser.Input.Keyboard.Key;
     three: Phaser.Input.Keyboard.Key;
@@ -416,6 +425,7 @@ export class CombatScene extends Phaser.Scene {
 
   create(): void {
     skillTreeOverlay.ensureMounted();
+    rpgMenuOverlay.ensureMounted();
     this.resetState();
     this.ensureDummyPhysicsTexture();
     this.buildArena();
@@ -472,8 +482,11 @@ export class CombatScene extends Phaser.Scene {
   private recalculatePlayerStats(preserveCurrentResources: boolean): void {
     const prevStats = this.playerStats;
     this.skillBonuses = playerBuildStore.getBonuses();
+    const eqBonuses = gameSession.getEquipmentBonuses();
 
     this.playerStats = computeDerivedStats(DEFAULT_PLAYER_ATTRIBUTES, {
+      weaponBaseAtk: 24 + eqBonuses.atkBonus,
+      armorTotalDef: 18 + eqBonuses.defBonus,
       equipHp: this.skillBonuses.maxHpFlat,
       equipStamina: this.skillBonuses.maxStaminaFlat,
       equipSp: this.skillBonuses.maxSpFlat,
@@ -836,6 +849,10 @@ export class CombatScene extends Phaser.Scene {
       r: kb.addKey(Phaser.Input.Keyboard.KeyCodes.R),
       f: kb.addKey(Phaser.Input.Keyboard.KeyCodes.F),
       t: kb.addKey(Phaser.Input.Keyboard.KeyCodes.T),
+      i: kb.addKey(Phaser.Input.Keyboard.KeyCodes.I),
+      h: kb.addKey(Phaser.Input.Keyboard.KeyCodes.H),
+      c: kb.addKey(Phaser.Input.Keyboard.KeyCodes.C),
+      v: kb.addKey(Phaser.Input.Keyboard.KeyCodes.V),
       one: kb.addKey(Phaser.Input.Keyboard.KeyCodes.ONE),
       two: kb.addKey(Phaser.Input.Keyboard.KeyCodes.TWO),
       three: kb.addKey(Phaser.Input.Keyboard.KeyCodes.THREE),
@@ -850,7 +867,7 @@ export class CombatScene extends Phaser.Scene {
     });
 
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      if (this.combatEnded || skillTreeOverlay.isOpen()) return;
+      if (this.combatEnded || skillTreeOverlay.isOpen() || rpgMenuOverlay.isOpen()) return;
       this.lastPointerWorld.set(pointer.worldX, pointer.worldY);
       this.pointerActive = true;
 
@@ -877,10 +894,10 @@ export class CombatScene extends Phaser.Scene {
     this.hud.mount();
 
     this.unsubAction = eventBus.on('combat:action-request', ({ action }) => {
-      if (action === 'restart') {
-        this.scene.restart();
-      } else if (action === 'title') {
+      if (gameSession.isActiveSlotDead() || action === 'title') {
         this.scene.start('TitleScene');
+      } else if (action === 'restart') {
+        this.scene.restart();
       }
     });
 
@@ -888,6 +905,72 @@ export class CombatScene extends Phaser.Scene {
       this.recalculatePlayerStats(true);
       this.emitHudState();
     });
+
+    this.unsubSession = eventBus.on('session:changed', () => {
+      this.recalculatePlayerStats(true);
+      this.emitHudState();
+    });
+
+    this.unsubConsumable = eventBus.on('combat:use-consumable', ({ itemId }) => {
+      this.tryUseConsumable(itemId);
+    });
+  }
+
+  private tryUseConsumable(itemId: string): void {
+    if (this.combatEnded || this.playerState === 'dead') return;
+
+    if (itemId === 'item-healing-crystal') {
+      if (this.playerHp >= this.playerStats.maxHp) {
+        eventBus.emit('ui:notification', { message: 'HP JÁ ESTÁ NO MÁXIMO', tone: 'info' });
+        return;
+      }
+      const res = gameSession.consumeItem(itemId);
+      if (!res.success) {
+        eventBus.emit('ui:notification', { message: 'SEM CRISTAIS DE CURA NO INVENTÁRIO!', tone: 'warning' });
+        return;
+      }
+      const healAmount = Math.ceil(this.playerStats.maxHp * 0.55);
+      this.playerHp = Math.min(this.playerStats.maxHp, this.playerHp + healAmount);
+      this.cameras.main.flash(220, 34, 197, 94);
+      eventBus.emit('ui:notification', { message: `CRISTAL DE CURA USADO (+${healAmount} HP)`, tone: 'info' });
+      this.emitHudState();
+      return;
+    }
+
+    if (itemId === 'item-antidote-crystal') {
+      const res = gameSession.consumeItem(itemId);
+      if (!res.success) {
+        eventBus.emit('ui:notification', { message: 'SEM CRISTAIS ANTÍDOTO NO INVENTÁRIO!', tone: 'warning' });
+        return;
+      }
+      const healAmount = Math.ceil(this.playerStats.maxHp * 0.15);
+      this.playerHp = Math.min(this.playerStats.maxHp, this.playerHp + healAmount);
+      this.playerPoise = this.playerStats.maxPoise;
+      if (this.playerState === 'guard_break') {
+        this.playerState = 'idle';
+        this.playerStateTimerMs = 0;
+      }
+      this.cameras.main.flash(200, 192, 132, 252);
+      eventBus.emit('ui:notification', { message: `CRISTAL ANTÍDOTO: PURIFICADO (+${healAmount} HP)`, tone: 'info' });
+      this.emitHudState();
+      return;
+    }
+
+    if (itemId === 'item-teleport-crystal') {
+      const res = gameSession.consumeItem(itemId);
+      if (!res.success) {
+        eventBus.emit('ui:notification', { message: 'SEM CRISTAIS DE TELEPORTE NO INVENTÁRIO!', tone: 'warning' });
+        return;
+      }
+      this.cameras.main.flash(260, 56, 189, 248);
+      eventBus.emit('ui:notification', {
+        message: 'CRISTAL DE TELEPORTE ATIVADO — RETORNANDO A VALBANNA!',
+        tone: 'loot',
+      });
+      this.time.delayedCall(260, () => {
+        this.scene.start('DungeonScene');
+      });
+    }
   }
 
   private cleanupScene(): void {
@@ -899,6 +982,14 @@ export class CombatScene extends Phaser.Scene {
       this.unsubBuild();
       this.unsubBuild = null;
     }
+    if (this.unsubSession) {
+      this.unsubSession();
+      this.unsubSession = null;
+    }
+    if (this.unsubConsumable) {
+      this.unsubConsumable();
+      this.unsubConsumable = null;
+    }
     if (this.hud) {
       this.hud.destroy();
       this.hud = null;
@@ -908,14 +999,20 @@ export class CombatScene extends Phaser.Scene {
   update(_time: number, rawDelta: number): void {
     const delta = Math.min(rawDelta, 50);
 
-    // Pausa o combate enquanto a Árvore de Habilidades estiver aberta
-    if (skillTreeOverlay.isOpen()) {
+    // Pausa o combate enquanto a Árvore de Habilidades ou Menu RPG estiver aberto
+    if (skillTreeOverlay.isOpen() || rpgMenuOverlay.isOpen()) {
       this.setEntityVelocitiesPaused();
       return;
     }
 
     if (Phaser.Input.Keyboard.JustDown(this.keys.t)) {
       eventBus.emit('ui:toggle-skill-tree', { open: true });
+      this.setEntityVelocitiesPaused();
+      return;
+    }
+
+    if (Phaser.Input.Keyboard.JustDown(this.keys.i)) {
+      eventBus.emit('ui:toggle-rpg-menu', { open: true });
       this.setEntityVelocitiesPaused();
       return;
     }
@@ -928,6 +1025,13 @@ export class CombatScene extends Phaser.Scene {
     }
 
     if (!this.combatEnded) {
+      if (Phaser.Input.Keyboard.JustDown(this.keys.h)) {
+        this.tryUseConsumable('item-healing-crystal');
+      } else if (Phaser.Input.Keyboard.JustDown(this.keys.c)) {
+        this.tryUseConsumable('item-antidote-crystal');
+      } else if (Phaser.Input.Keyboard.JustDown(this.keys.v)) {
+        this.tryUseConsumable('item-teleport-crystal');
+      }
       this.combatElapsedMs += delta;
       this.handleKeyboardTriggers();
       this.updatePlayer(delta);
@@ -1673,6 +1777,10 @@ export class CombatScene extends Phaser.Scene {
     enemy.visual.setVisible(false);
     this.enemiesDefeated += 1;
 
+    // Registra abate no Bestiário + Col + chance de Lingote de Ferro
+    const drops = Math.random() < 0.4 ? [{ itemId: 'mat-iron-ingot', qty: 1 }] : [];
+    gameSession.recordEnemyKill(enemy.def.id, enemy.def.colReward, drops);
+
     // Estilhaçamento poligonal luminoso estilo SAO
     this.spawnPolygonalShatter(ex, ey, enemy.def.id === 'ruin-stalker' ? 0xf43f5e : 0x38bdf8);
   }
@@ -2150,6 +2258,19 @@ export class CombatScene extends Phaser.Scene {
     this.playerVisual.setVisible(false);
     this.playerAuraGfx.clear();
     this.spawnPolygonalShatter(this.playerBody.x, this.playerBody.y, 0x38bdf8);
+
+    const deathOutcome = gameSession.handlePlayerDeath();
+    if (deathOutcome.isHardcorePermadeath) {
+      eventBus.emit('ui:notification', {
+        message: 'AINCRAD HARDCORE — PERMADEATH! SEU PERSONAGEM FOI PERDIDO PARA SEMPRE.',
+        tone: 'danger',
+      });
+    } else {
+      eventBus.emit('ui:notification', {
+        message: `LETHAL STANDARD — VOCÊ PERDEU ${deathOutcome.lostCol} COL (35%).`,
+        tone: 'warning',
+      });
+    }
 
     this.emitHudState();
     eventBus.emit('combat:outcome', {

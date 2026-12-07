@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="cg-aura" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#1d4ed8" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="cg-steel-hi" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#93c5fd" />
+      <stop offset="40%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+
+    <linearGradient id="cg-steel-lo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8" />
+      <stop offset="55%" stop-color="#1e3a8a" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+
+    <linearGradient id="cg-guard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa" />
+      <stop offset="45%" stop-color="#1e40af" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+
+    <linearGradient id="cg-rune" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ecfeff" />
+      <stop offset="50%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+
+    <filter id="cg-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Cobalt-electric aura -->
+  <circle cx="32" cy="32" r="29" fill="url(#cg-aura)" />
+
+  <!-- Heavy 2H Greatsword tilted 45 deg -->
+  <g transform="translate(32 32) rotate(45)" filter="url(#cg-glow)">
+    <!-- Broad notched cobalt-steel blade -->
+    <!-- Left bright bevel -->
+    <polygon
+      points="0,-31 -7.8,-21.5 -6.8,-4 -5.2,-2 -6.5,8 0,8"
+      fill="url(#cg-steel-hi)"
+    />
+    <!-- Right deep cobalt bevel -->
+    <polygon
+      points="0,-31 7.8,-21.5 6.8,-4 5.2,-2 6.5,8 0,8"
+      fill="url(#cg-steel-lo)"
+    />
+    <!-- Blade outline -->
+    <polygon
+      points="0,-31 7.8,-21.5 6.8,-4 5.2,-2 6.5,8 -6.5,8 -5.2,-2 -6.8,-4 -7.8,-21.5"
+      fill="none"
+      stroke="#020617"
+      stroke-width="1.65"
+      stroke-linejoin="round"
+    />
+
+    <!-- Sharp outer metallic edge highlight -->
+    <polyline points="-7.2,-21 -6.2,-4.2" fill="none" stroke="#dbeafe" stroke-width="0.9" stroke-opacity="0.85" />
+
+    <!-- Luminous cyan runic channel down the center -->
+    <rect x="-1.6" y="-21" width="3.2" height="26.5" rx="1" fill="#0f172a" />
+    <line x1="0" y1="-20" x2="0" y2="4.5" stroke="url(#cg-rune)" stroke-width="1.6" stroke-linecap="round" />
+
+    <!-- Geometric rune notches along blade channel -->
+    <g stroke="#67e8f9" stroke-width="0.95" fill="none" stroke-linecap="round">
+      <polyline points="-3.4,-16 0,-18.2 3.4,-16" />
+      <polyline points="-3.2,-10 0,-12.2 3.2,-10" />
+      <polyline points="-3,-4 0,-6.2 3,-4" />
+      <polygon points="0,-1 2.2,1.2 0,3.4 -2.2,1.2" fill="#67e8f9" stroke="none" />
+    </g>
+
+    <!-- Heavy angular cobalt crossguard -->
+    <polygon
+      points="-15.5,6.5 -11,5.2 0,7 11,5.2 15.5,6.5 13,12.5 5,11.8 0,13.8 -5,11.8 -13,12.5"
+      fill="url(#cg-guard)"
+      stroke="#020617"
+      stroke-width="1.55"
+      stroke-linejoin="round"
+    />
+    <!-- Glowing energy core at crossguard center -->
+    <polygon points="0,6.6 3.5,9.6 0,12.6 -3.5,9.6" fill="#38bdf8" stroke="#0c4a6e" stroke-width="0.8" />
+    <polygon points="0,7.8 1.8,9.6 0,11.4 -1.8,9.6" fill="#ecfeff" />
+
+    <!-- Long two-handed wrapped grip -->
+    <rect
+      x="-3"
+      y="13.5"
+      width="6"
+      height="13"
+      rx="0.9"
+      fill="#1e293b"
+      stroke="#020617"
+      stroke-width="1.45"
+    />
+    <g stroke="#38bdf8" stroke-width="0.85" stroke-opacity="0.72">
+      <line x1="-2.7" y1="15.8" x2="2.7" y2="17.2" />
+      <line x1="-2.7" y1="19" x2="2.7" y2="20.4" />
+      <line x1="-2.7" y1="22.2" x2="2.7" y2="23.6" />
+    </g>
+
+    <!-- Heavy spiked cobalt pommel -->
+    <polygon
+      points="-4.2,26.2 4.2,26.2 5.4,29.5 0,32.5 -5.4,29.5"
+      fill="url(#cg-guard)"
+      stroke="#020617"
+      stroke-width="1.4"
+      stroke-linejoin="round"
+    />
+    <polygon points="0,27.5 2,29.3 0,30.8 -2,29.3" fill="#67e8f9" />
+  </g>
+
+  <!-- Electric rune sparks -->
+  <path d="M52 10 L52.9 12.4 L55.3 13.3 L52.9 14.2 L52 16.6 L51.1 14.2 L48.7 13.3 L51.1 12.4 Z" fill="#ecfeff" />
+  <circle cx="15" cy="18" r="1.2" fill="#38bdf8" />
+  <circle cx="48" cy="46" r="1.1" fill="#60a5fa" />
+</svg>

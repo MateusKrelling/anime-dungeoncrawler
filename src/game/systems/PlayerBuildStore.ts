@@ -77,6 +77,26 @@ class PlayerBuildStore {
     this.emitBuildChanged();
   }
 
+  loadFromSave(unlockedIds: readonly string[], availablePoints: number, silent = false): void {
+    const validIds = unlockedIds.filter((id) => Boolean(this.engine.getNode(id)));
+    const ensured = validIds.length > 0 ? validIds : [...DEFAULT_UNLOCKED_SKILLS];
+    let spent = 0;
+    for (const id of ensured) {
+      if (!DEFAULT_UNLOCKED_SKILLS.includes(id)) {
+        spent += this.engine.getNode(id)?.cost ?? 0;
+      }
+    }
+    this.state = {
+      unlockedIds: [...ensured],
+      availablePoints: Math.max(0, Math.floor(availablePoints)),
+      spentPoints: spent,
+    };
+    this.bonuses = this.engine.computeSkillBonuses(this.state.unlockedIds);
+    if (!silent) {
+      this.emitBuildChanged();
+    }
+  }
+
   private emitBuildChanged(): void {
     eventBus.emit('build:changed', {
       state: this.getState(),

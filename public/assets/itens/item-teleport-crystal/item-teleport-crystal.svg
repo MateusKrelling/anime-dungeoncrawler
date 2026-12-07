@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <radialGradient id="tc-aura" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.52" />
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#0369a1" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="tc-crystal" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#f0f9ff" />
+      <stop offset="32%" stop-color="#7dd3fc" />
+      <stop offset="70%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+
+    <linearGradient id="tc-facet-hi" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+      <stop offset="60%" stop-color="#e0f2fe" stop-opacity="0.86" />
+      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.72" />
+    </linearGradient>
+
+    <linearGradient id="tc-facet-lo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.86" />
+      <stop offset="100%" stop-color="#075985" stop-opacity="0.95" />
+    </linearGradient>
+
+    <linearGradient id="tc-ring" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35" />
+      <stop offset="30%" stop-color="#e0f2fe" stop-opacity="0.95" />
+      <stop offset="70%" stop-color="#7dd3fc" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.35" />
+    </linearGradient>
+
+    <filter id="tc-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Sky-blue holographic glow -->
+  <circle cx="24" cy="24" r="22" fill="url(#tc-aura)" />
+
+  <!-- Back half of tilted teleport rune ring -->
+  <g transform="rotate(-24 24 24)">
+    <path
+      d="M 5 24 A 19 7.2 0 0 1 43 24"
+      fill="none"
+      stroke="#38bdf8"
+      stroke-width="1.3"
+      stroke-opacity="0.55"
+      stroke-dasharray="4 2 1.2 2"
+    />
+    <path
+      d="M 8 24 A 16 5.5 0 0 1 40 24"
+      fill="none"
+      stroke="#bae6fd"
+      stroke-width="0.7"
+      stroke-opacity="0.45"
+    />
+  </g>
+
+  <!-- Hexagonal sky-blue crystal -->
+  <g filter="url(#tc-glow)">
+    <polygon
+      points="24,4.5 34.5,14 34.5,34 24,43.5 13.5,34 13.5,14"
+      fill="url(#tc-crystal)"
+      stroke="#0c4a6e"
+      stroke-width="1.55"
+      stroke-linejoin="round"
+    />
+
+    <!-- Inner hexagonal facets -->
+    <polygon points="24,4.5 24,16 13.5,14" fill="url(#tc-facet-hi)" />
+    <polygon points="24,4.5 34.5,14 24,16" fill="#bae6fd" fill-opacity="0.82" />
+    <polygon points="13.5,14 24,16 20,31 13.5,34" fill="#e0f2fe" fill-opacity="0.64" />
+    <polygon points="34.5,14 34.5,34 28,31 24,16" fill="url(#tc-facet-lo)" fill-opacity="0.72" />
+    <polygon points="13.5,34 20,31 24,43.5" fill="#0284c7" fill-opacity="0.88" />
+    <polygon points="34.5,34 24,43.5 28,31" fill="#075985" fill-opacity="0.92" />
+
+    <!-- Central radiant hex core -->
+    <polygon points="24,11 29.2,17.5 28,30.5 24,36.5 20,30.5 18.8,17.5" fill="#f0f9ff" fill-opacity="0.72" />
+
+    <!-- Crisp facet lines -->
+    <g stroke="#ffffff" stroke-opacity="0.82" stroke-width="0.7" fill="none">
+      <line x1="24" y1="4.5" x2="24" y2="16" />
+      <line x1="13.5" y1="14" x2="24" y2="16" />
+      <line x1="34.5" y1="14" x2="24" y2="16" />
+      <line x1="24" y1="16" x2="20" y2="31" />
+      <line x1="24" y1="16" x2="28" y2="31" />
+      <line x1="20" y1="31" x2="24" y2="43.5" />
+      <line x1="28" y1="31" x2="24" y2="43.5" />
+    </g>
+
+    <!-- Bright anime specular highlight -->
+    <polygon points="16,15.5 19.8,16.8 18.6,27.5 15.8,26.2" fill="#ffffff" fill-opacity="0.84" />
+    <circle cx="24" cy="12.5" r="1.4" fill="#ffffff" />
+  </g>
+
+  <!-- Front half of tilted teleport rune ring -->
+  <g transform="rotate(-24 24 24)" filter="url(#tc-glow)">
+    <path
+      d="M 5 24 A 19 7.2 0 0 0 43 24"
+      fill="none"
+      stroke="url(#tc-ring)"
+      stroke-width="1.6"
+      stroke-linecap="round"
+    />
+    <path
+      d="M 8 24 A 16 5.5 0 0 0 40 24"
+      fill="none"
+      stroke="#e0f2fe"
+      stroke-width="0.75"
+      stroke-opacity="0.85"
+      stroke-dasharray="3 2.5"
+    />
+    <!-- Orbital rune nodes -->
+    <polygon points="14,29.5 15.6,31.1 14,32.7 12.4,31.1" fill="#e0f2fe" />
+    <polygon points="34,29.5 35.6,31.1 34,32.7 32.4,31.1" fill="#7dd3fc" />
+    <circle cx="24" cy="31.2" r="1.35" fill="#ffffff" />
+  </g>
+
+  <!-- Teleportation light motes -->
+  <path d="M38.5 9.5 L39.3 11.7 L41.5 12.5 L39.3 13.3 L38.5 15.5 L37.7 13.3 L35.5 12.5 L37.7 11.7 Z" fill="#ffffff" />
+  <circle cx="9.5" cy="11" r="1.2" fill="#bae6fd" />
+  <circle cx="39" cy="36" r="1.1" fill="#7dd3fc" />
+</svg>

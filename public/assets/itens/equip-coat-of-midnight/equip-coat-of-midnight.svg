@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="cm-epic-aura" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.34" />
+      <stop offset="48%" stop-color="#a855f7" stop-opacity="0.26" />
+      <stop offset="100%" stop-color="#090d16" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="cm-obsidian" x1="15%" y1="5%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="30%" stop-color="#1e293b" />
+      <stop offset="65%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+
+    <linearGradient id="cm-lining" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#312e81" />
+      <stop offset="55%" stop-color="#1e1b4b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+
+    <linearGradient id="cm-silver" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="50%" stop-color="#cbd5e1" />
+      <stop offset="100%" stop-color="#64748b" />
+    </linearGradient>
+
+    <linearGradient id="cm-trim-glow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="50%" stop-color="#818cf8" />
+      <stop offset="100%" stop-color="#c084fc" />
+    </linearGradient>
+
+    <filter id="cm-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="1.6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Epic cyan/violet relic aura -->
+  <circle cx="32" cy="32" r="29" fill="url(#cm-epic-aura)" />
+
+  <!-- Subtle chamfered VRMMO relic frame -->
+  <polygon
+    points="12,5 52,5 59,12 59,52 52,59 12,59 5,52 5,12"
+    fill="#090d16"
+    fill-opacity="0.45"
+    stroke="url(#cm-trim-glow)"
+    stroke-opacity="0.55"
+    stroke-width="1.1"
+  />
+
+  <!-- Coat of Midnight silhouette -->
+  <g filter="url(#cm-glow)">
+    <!-- Back inner lining visible between flared coat tails -->
+    <polygon
+      points="24,36 40,36 45,55 32,52 19,55"
+      fill="url(#cm-lining)"
+      stroke="#020617"
+      stroke-width="1.2"
+    />
+
+    <!-- Main obsidian coat body & sleeves -->
+    <path
+      d="M 24 12
+         L 40 12
+         L 43 17
+         L 52 21
+         L 55 37
+         L 48 39
+         L 45 27
+         L 43 35
+         L 51 55
+         L 38 56
+         L 34 40
+         L 30 40
+         L 26 56
+         L 13 55
+         L 21 35
+         L 19 27
+         L 16 39
+         L 9 37
+         L 12 21
+         L 21 17 Z"
+      fill="url(#cm-obsidian)"
+      stroke="#020617"
+      stroke-width="1.6"
+      stroke-linejoin="round"
+    />
+
+    <!-- Dramatic high standing collar -->
+    <path
+      d="M 22 17 L 24 8 L 32 12 L 40 8 L 42 17 L 36 22 L 32 19 L 28 22 Z"
+      fill="#1e293b"
+      stroke="#020617"
+      stroke-width="1.4"
+      stroke-linejoin="round"
+    />
+    <!-- Collar inner midnight shadow -->
+    <polygon points="26,11 32,14 38,11 36,19 32,17 28,19" fill="#090d16" />
+    <!-- Cyan/violet rim accent along collar edge -->
+    <path
+      d="M 24 8.5 L 32 12.2 L 40 8.5"
+      fill="none"
+      stroke="url(#cm-trim-glow)"
+      stroke-width="1"
+      stroke-opacity="0.9"
+    />
+
+    <!-- Silver shoulder pauldrons & lapel trim -->
+    <path d="M 13 21.5 L 22 17.5 L 23.5 20.5 L 15 24 Z" fill="url(#cm-silver)" stroke="#0f172a" stroke-width="0.7" />
+    <path d="M 51 21.5 L 42 17.5 L 40.5 20.5 L 49 24 Z" fill="url(#cm-silver)" stroke="#0f172a" stroke-width="0.7" />
+
+    <!-- Diagonal silver-buckled chest harness strap -->
+    <polygon points="22,19 25.5,19 42,35 38.5,35" fill="#475569" stroke="#020617" stroke-width="0.9" />
+    <rect x="29.5" y="24.8" width="5.6" height="4.2" rx="0.8" transform="rotate(42 32.3 26.9)" fill="url(#cm-silver)" stroke="#0f172a" stroke-width="0.8" />
+
+    <!-- Waist belt & silver clasp buckle -->
+    <rect x="21" y="33.5" width="22" height="3.2" rx="0.7" fill="#334155" stroke="#020617" stroke-width="0.9" />
+    <rect x="29" y="32.6" width="6" height="5" rx="0.9" fill="url(#cm-silver)" stroke="#0f172a" stroke-width="0.9" />
+    <rect x="30.8" y="34" width="2.4" height="2.2" fill="#22d3ee" />
+
+    <!-- Metallic buttons down chest lapels -->
+    <circle cx="26.5" cy="24" r="1.1" fill="#e2e8f0" />
+    <circle cx="37.5" cy="24" r="1.1" fill="#e2e8f0" />
+    <circle cx="26.5" cy="29" r="1.1" fill="#e2e8f0" />
+    <circle cx="37.5" cy="29" r="1.1" fill="#e2e8f0" />
+
+    <!-- Silver sleeve cuffs -->
+    <polygon points="10,34.5 16.5,36.2 16,38.8 9.2,37" fill="url(#cm-silver)" />
+    <polygon points="54,34.5 47.5,36.2 48,38.8 54.8,37" fill="url(#cm-silver)" />
+
+    <!-- Cel-shaded coat tail highlights & glowing relic hem -->
+    <path d="M 15 53.5 L 25 54.5" stroke="#22d3ee" stroke-width="1.1" stroke-opacity="0.82" />
+    <path d="M 39 54.5 L 49 53.5" stroke="#c084fc" stroke-width="1.1" stroke-opacity="0.82" />
+    <path d="M 22 39 L 17.5 52" stroke="#475569" stroke-width="1.1" stroke-opacity="0.65" />
+    <path d="M 42 39 L 46.5 52" stroke="#475569" stroke-width="1.1" stroke-opacity="0.65" />
+  </g>
+
+  <!-- Epic rarity sparkles -->
+  <path d="M12 11 L13 13.6 L15.6 14.6 L13 15.6 L12 18.2 L11 15.6 L8.4 14.6 L11 13.6 Z" fill="#67e8f9" />
+  <path d="M52 10 L52.8 12.2 L55 13 L52.8 13.8 L52 16 L51.2 13.8 L49 13 L51.2 12.2 Z" fill="#e879f9" />
+</svg>

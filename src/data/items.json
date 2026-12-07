@@ -1,4 +1,112 @@
 {
   "schemaVersion": 1,
-  "items": []
+  "items": [
+    {
+      "id": "equip-novice-iron-sword",
+      "name": "Espada de Ferro do Novato",
+      "category": "weapon",
+      "rarity": "common",
+      "weaponClass": "one_handed_sword",
+      "valueCol": 120,
+      "atkBonus": 12,
+      "description": "Lâmina padrão distribuída aos aventureiros em Valbanna. Equilibrada e confiável para dominar os fundamentos do parry."
+    },
+    {
+      "id": "equip-valbanna-rapier",
+      "name": "Rapieira de Valbanna",
+      "category": "weapon",
+      "rarity": "uncommon",
+      "weaponClass": "rapier",
+      "valueCol": 320,
+      "atkBonus": 20,
+      "description": "Forjada com aço fino de Valbanna para estocadas velozes e golpes precisos em aberturas críticas."
+    },
+    {
+      "id": "equip-cobalt-greatsword",
+      "name": "Espada Grande de Cobalto",
+      "category": "weapon",
+      "rarity": "rare",
+      "weaponClass": "two_handed_sword",
+      "valueCol": 680,
+      "atkBonus": 32,
+      "description": "Montante infundida com minério de cobalto das catacumbas. Seu peso esmaga escudos e devasta a postura inimiga."
+    },
+    {
+      "id": "equip-leather-tunic",
+      "name": "Túnica de Couro Reforçado",
+      "category": "armor",
+      "rarity": "common",
+      "valueCol": 100,
+      "defBonus": 8,
+      "description": "Proteção leve costurada com placas de couro curtido. Permite esquivas ágeis sem sacrificar a resistência básica."
+    },
+    {
+      "id": "equip-coat-of-midnight",
+      "name": "Manto da Meia-Noite",
+      "category": "armor",
+      "rarity": "epic",
+      "valueCol": 1500,
+      "defBonus": 24,
+      "atkBonus": 8,
+      "description": "Last Attack Bonus de Varkul, o Senhor Kobold de Cobalto. Sobretudo negro tecido com fios sombrios que amplia defesa e poder ofensivo."
+    },
+    {
+      "id": "equip-blood-edge-ring",
+      "name": "Anel do Gume Carmesim",
+      "category": "accessory",
+      "rarity": "rare",
+      "valueCol": 540,
+      "atkBonus": 10,
+      "defBonus": 5,
+      "description": "Relíquia de um espadachim caído da vanguarda. Pulsa suavemente quando o portador enfrenta inimigos de elite."
+    },
+    {
+      "id": "item-healing-crystal",
+      "name": "Cristal de Cura",
+      "category": "consumable",
+      "rarity": "common",
+      "valueCol": 90,
+      "description": "Estilhaça-se em luz esmeralda para restaurar instantaneamente 55% do HP máximo em combate. Atalho: [H]."
+    },
+    {
+      "id": "item-antidote-crystal",
+      "name": "Cristal Antídoto",
+      "category": "consumable",
+      "rarity": "common",
+      "valueCol": 75,
+      "description": "Purifica efeitos negativos e quebra de postura, restaurando 15% do HP máximo. Atalho: [C]."
+    },
+    {
+      "id": "item-teleport-crystal",
+      "name": "Cristal de Teleporte",
+      "category": "consumable",
+      "rarity": "uncommon",
+      "valueCol": 150,
+      "description": "Retorna imediatamente à Praça da Fonte de Valbanna. Bloqueado em Zonas Anti-Cristal como a Câmara do Chefe. Atalho: [V]."
+    },
+    {
+      "id": "mat-iron-ingot",
+      "name": "Lingote de Ferro",
+      "category": "material",
+      "rarity": "common",
+      "valueCol": 60,
+      "description": "Metal puro utilizado na Forja de Garrick para refinar armas, armaduras e acessórios até +3."
+    },
+    {
+      "id": "mat-cobalt-shard",
+      "name": "Fragmento de Cobalto",
+      "category": "material",
+      "rarity": "rare",
+      "valueCol": 140,
+      "description": "Estilhaço azul-metálico extraído de guardiões das catacumbas. Necessário para refinos avançados (+4 e +5)."
+    },
+    {
+      "id": "item-explorer-diary",
+      "name": "Diário de Explorador Caído",
+      "category": "key",
+      "rarity": "uncommon",
+      "valueCol": 0,
+      "description": "Anotações manchadas de fuligem sobre as armadilhas das Catacumbas de Valbanna e os padrões da nodachi de Varkul."
+    }
+  ]
 }

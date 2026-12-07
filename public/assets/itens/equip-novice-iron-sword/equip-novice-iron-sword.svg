@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="nis-bg" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="nis-blade-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="50%" stop-color="#e2e8f0" />
+      <stop offset="100%" stop-color="#94a3b8" />
+    </linearGradient>
+
+    <linearGradient id="nis-blade-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#94a3b8" />
+      <stop offset="55%" stop-color="#64748b" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+
+    <linearGradient id="nis-guard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1" />
+      <stop offset="50%" stop-color="#64748b" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+
+    <linearGradient id="nis-leather" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#92400e" />
+      <stop offset="55%" stop-color="#78350f" />
+      <stop offset="100%" stop-color="#451a03" />
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle steel aura -->
+  <circle cx="32" cy="32" r="28" fill="url(#nis-bg)" />
+
+  <!-- Diagonal sword drawn upright in local space then rotated 45 deg -->
+  <g transform="translate(32 32) rotate(45)">
+    <!-- Beveled iron blade -->
+    <!-- Upper-left bright bevel -->
+    <polygon
+      points="0,-29 -4.5,-21 -4.2,9 0,9"
+      fill="url(#nis-blade-light)"
+    />
+    <!-- Upper-right shaded bevel -->
+    <polygon
+      points="0,-29 4.5,-21 4.2,9 0,9"
+      fill="url(#nis-blade-dark)"
+    />
+    <!-- Blade outline -->
+    <polygon
+      points="0,-29 4.5,-21 4.2,9 -4.2,9 -4.5,-21"
+      fill="none"
+      stroke="#0f172a"
+      stroke-width="1.5"
+      stroke-linejoin="round"
+    />
+
+    <!-- Central fuller groove -->
+    <line x1="0" y1="-22" x2="0" y2="7" stroke="#334155" stroke-width="1.15" stroke-linecap="round" />
+    <line x1="-0.6" y1="-21.5" x2="-0.6" y2="6.5" stroke="#f8fafc" stroke-width="0.55" stroke-opacity="0.8" />
+
+    <!-- Specular anime slash across blade -->
+    <polygon points="-3.6,-15 3.6,-18 3.6,-14.5 -3.6,-11.5" fill="#ffffff" fill-opacity="0.62" />
+
+    <!-- Simple chamfered iron crossguard -->
+    <polygon
+      points="-11.5,9 -9.5,7.5 9.5,7.5 11.5,9 11.5,11.5 9.5,13 -9.5,13 -11.5,11.5"
+      fill="url(#nis-guard)"
+      stroke="#0f172a"
+      stroke-width="1.45"
+      stroke-linejoin="round"
+    />
+    <!-- Center guard rivet -->
+    <rect x="-2.4" y="8.4" width="4.8" height="3.7" rx="0.6" fill="#94a3b8" stroke="#1e293b" stroke-width="0.8" />
+    <line x1="-8.5" y1="8.7" x2="8.5" y2="8.7" stroke="#e2e8f0" stroke-width="0.7" stroke-opacity="0.75" />
+
+    <!-- Leather-wrapped 1H grip -->
+    <rect
+      x="-2.6"
+      y="13"
+      width="5.2"
+      height="11.5"
+      rx="0.8"
+      fill="url(#nis-leather)"
+      stroke="#0f172a"
+      stroke-width="1.35"
+    />
+    <!-- Diagonal leather wrap ridges -->
+    <g stroke="#451a03" stroke-width="1" stroke-linecap="round">
+      <line x1="-2.3" y1="15.2" x2="2.3" y2="16.4" />
+      <line x1="-2.3" y1="18.2" x2="2.3" y2="19.4" />
+      <line x1="-2.3" y1="21.2" x2="2.3" y2="22.4" />
+    </g>
+    <g stroke="#b45309" stroke-width="0.6" stroke-opacity="0.75">
+      <line x1="-1.8" y1="14.5" x2="1.8" y2="15.5" />
+      <line x1="-1.8" y1="17.5" x2="1.8" y2="18.5" />
+      <line x1="-1.8" y1="20.5" x2="1.8" y2="21.5" />
+    </g>
+
+    <!-- Iron pommel -->
+    <polygon
+      points="-3.5,24.5 3.5,24.5 4.2,27.5 0,30.2 -4.2,27.5"
+      fill="url(#nis-guard)"
+      stroke="#0f172a"
+      stroke-width="1.35"
+      stroke-linejoin="round"
+    />
+    <circle cx="0" cy="27.2" r="1.1" fill="#e2e8f0" />
+  </g>
+
+  <!-- Subtle metallic glint near blade tip -->
+  <path d="M51 11 L51.8 13.2 L54 14 L51.8 14.8 L51 17 L50.2 14.8 L48 14 L50.2 13.2 Z" fill="#ffffff" fill-opacity="0.9" />
+</svg>

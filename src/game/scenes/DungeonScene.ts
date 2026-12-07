@@ -39,10 +39,12 @@ import {
 } from '@/game/systems/CombatFormulas';
 import { eventBus, type SkillSlotHudState } from '@/game/events/EventBus';
 import { playerBuildStore } from '@/game/systems/PlayerBuildStore';
+import { gameSession } from '@/game/systems/GameSession';
 import type { AggregatedSkillBonuses } from '@/game/systems/SkillTreeEngine';
 import { CombatHud } from '@/game/ui/CombatHud';
 import { DialogOverlay, type DialogContent, type DialogKind } from '@/game/ui/DialogOverlay';
 import { skillTreeOverlay } from '@/game/ui/SkillTreeOverlay';
+import { rpgMenuOverlay } from '@/game/ui/RpgMenuOverlay';
 
 // --- Dimensões do Andar 1 ---
 const WORLD_WIDTH = 3200;
@@ -659,6 +661,10 @@ export class DungeonScene extends Phaser.Scene {
     R: Phaser.Input.Keyboard.Key;
     F: Phaser.Input.Keyboard.Key;
     T: Phaser.Input.Keyboard.Key;
+    I: Phaser.Input.Keyboard.Key;
+    H: Phaser.Input.Keyboard.Key;
+    C: Phaser.Input.Keyboard.Key;
+    V: Phaser.Input.Keyboard.Key;
     SPACE: Phaser.Input.Keyboard.Key;
     SHIFT: Phaser.Input.Keyboard.Key;
     ENTER: Phaser.Input.Keyboard.Key;
@@ -705,10 +711,16 @@ export class DungeonScene extends Phaser.Scene {
     // Vinheta atmosférica & Minimapa holográfico fixos na câmera
     this.createAtmosphereAndMinimap();
 
-    // Montar HUD, SkillTreeOverlay, DialogOverlay e elementos de exploração
+    // Montar HUD, SkillTreeOverlay, RpgMenuOverlay, DialogOverlay e elementos de exploração
+    const activeSave = gameSession.getActiveSave();
+    this.playerCol = activeSave.col;
+    for (const lid of activeSave.discoveredLoreIds) {
+      this.discoveredLoreIds.add(lid);
+    }
     this.hud = new CombatHud();
     this.hud.mount();
     skillTreeOverlay.ensureMounted();
+    rpgMenuOverlay.ensureMounted();
     this.dialogOverlay = new DialogOverlay();
     this.dialogOverlay.mount();
     this.mountDungeonDomOverlays();
@@ -1322,8 +1334,11 @@ export class DungeonScene extends Phaser.Scene {
 
   private recomputePlayerBuild(fillVitals: boolean): void {
     this.skillBonuses = playerBuildStore.getBonuses();
+    const eqBonuses = gameSession.getEquipmentBonuses();
     this.playerStats = computeDerivedStats(DEFAULT_PLAYER_ATTRIBUTES, {
       level: 1,
+      weaponBaseAtk: 24 + eqBonuses.atkBonus,
+      armorTotalDef: 18 + eqBonuses.defBonus,
       equipHp: this.skillBonuses.maxHpFlat,
       equipStamina: this.skillBonuses.maxStaminaFlat,
       equipSp: this.skillBonuses.maxSpFlat,
@@ -1681,7 +1696,14 @@ export class DungeonScene extends Phaser.Scene {
     this.deathDescEl = death.querySelector('[data-role="death-desc"]');
 
     const reviveBtn = death.querySelector<HTMLButtonElement>('[data-action="revive-valbanna"]');
-    reviveBtn?.addEventListener('click', () => this.reviveAtValbanna());
+    reviveBtn?.addEventListener('click', () => {
+      if (gameSession.isActiveSlotDead()) {
+        this.deathOverlayEl?.classList.remove('visible');
+        this.scene.start('TitleScene');
+      } else {
+        this.reviveAtValbanna();
+      }
+    });
   }
 
   private updateMetaBar(): void {
@@ -1714,6 +1736,10 @@ export class DungeonScene extends Phaser.Scene {
       R: kb.addKey(Phaser.Input.Keyboard.KeyCodes.R),
       F: kb.addKey(Phaser.Input.Keyboard.KeyCodes.F),
       T: kb.addKey(Phaser.Input.Keyboard.KeyCodes.T),
+      I: kb.addKey(Phaser.Input.Keyboard.KeyCodes.I),
+      H: kb.addKey(Phaser.Input.Keyboard.KeyCodes.H),
+      C: kb.addKey(Phaser.Input.Keyboard.KeyCodes.C),
+      V: kb.addKey(Phaser.Input.Keyboard.KeyCodes.V),
       SPACE: kb.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE),
       SHIFT: kb.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT),
       ENTER: kb.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER),
@@ -1749,6 +1775,15 @@ export class DungeonScene extends Phaser.Scene {
         this.recomputePlayerBuild(false);
         this.syncHudImmediate();
       }),
+      eventBus.on('session:changed', ({ save }) => {
+        this.playerCol = save.col;
+        this.recomputePlayerBuild(false);
+        this.updateMetaBar();
+        this.syncHudImmediate();
+      }),
+      eventBus.on('combat:use-consumable', ({ itemId }) => {
+        this.tryUseConsumable(itemId);
+      }),
       eventBus.on('combat:action-request', ({ action }) => {
         if (action === 'restart') {
           this.reviveAtValbanna();
@@ -1762,6 +1797,7 @@ export class DungeonScene extends Phaser.Scene {
   private isUiBlockingInput(): boolean {
     return (
       skillTreeOverlay.isOpen() ||
+      rpgMenuOverlay.isOpen() ||
       (this.dialogOverlay?.isOpen() ?? false) ||
       this.playerState === 'dead'
     );
@@ -1781,7 +1817,14 @@ export class DungeonScene extends Phaser.Scene {
 
     // Toggle Árvore de Habilidades [T]
     if (Phaser.Input.Keyboard.JustDown(this.keys.T) && !(this.dialogOverlay?.isOpen() ?? false)) {
+      if (rpgMenuOverlay.isOpen()) rpgMenuOverlay.close();
       eventBus.emit('ui:toggle-skill-tree', {});
+    }
+
+    // Toggle Menu RPG [I]
+    if (Phaser.Input.Keyboard.JustDown(this.keys.I) && !(this.dialogOverlay?.isOpen() ?? false)) {
+      if (skillTreeOverlay.isOpen()) skillTreeOverlay.close();
+      eventBus.emit('ui:toggle-rpg-menu', {});
     }
 
     if (this.isUiBlockingInput()) {
@@ -1792,6 +1835,15 @@ export class DungeonScene extends Phaser.Scene {
         }
       }
       return;
+    }
+
+    // Atalhos de Cristais Consumíveis [H] Cura, [C] Antídoto, [V] Teleporte
+    if (Phaser.Input.Keyboard.JustDown(this.keys.H)) {
+      this.tryUseConsumable('item-healing-crystal');
+    } else if (Phaser.Input.Keyboard.JustDown(this.keys.C)) {
+      this.tryUseConsumable('item-antidote-crystal');
+    } else if (Phaser.Input.Keyboard.JustDown(this.keys.V)) {
+      this.tryUseConsumable('item-teleport-crystal');
     }
 
     if (this.hitstopMs > 0) {
@@ -2458,14 +2510,22 @@ export class DungeonScene extends Phaser.Scene {
     }
 
     const colGain = enemy.def.colReward;
-    this.playerCol += colGain;
+    const drops: Array<{ itemId: string; qty?: number }> = [];
+    if (enemy.def.tier === 'elite') {
+      drops.push({ itemId: 'mat-cobalt-shard', qty: 1 });
+    } else if (Math.random() < 0.4) {
+      drops.push({ itemId: 'mat-iron-ingot', qty: 1 });
+    }
+    gameSession.recordEnemyKill(enemy.def.id, colGain, drops);
+    this.playerCol = gameSession.getActiveSave().col;
     this.updateMetaBar();
-    this.spawnFloatingText(enemy.bodyObj.x, enemy.bodyObj.y - 34, `+${colGain} COL`, '#facc15');
+    const dropNote = drops.length > 0 ? ` • +1 ${drops[0]?.itemId === 'mat-cobalt-shard' ? 'COBALT' : 'FERRO'}` : '';
+    this.spawnFloatingText(enemy.bodyObj.x, enemy.bodyObj.y - 34, `+${colGain} COL${dropNote}`, '#facc15');
 
     if (enemy.def.tier === 'elite') {
       playerBuildStore.addPoints(1);
       eventBus.emit('ui:notification', {
-        message: `ELITE DERROTADO: ${enemy.def.name.toUpperCase()} (+1 PONTO DE HABILIDADE • +${colGain} COL)`,
+        message: `ELITE DERROTADO: ${enemy.def.name.toUpperCase()} (+1 PT SKILL • +${colGain} COL • +1 FRAGMENTO DE COBALTO)`,
         tone: 'loot',
       });
     }
@@ -2786,20 +2846,94 @@ export class DungeonScene extends Phaser.Scene {
     }
   }
 
+  private tryUseConsumable(itemId: string): void {
+    if (this.playerState === 'dead') return;
+
+    if (itemId === 'item-healing-crystal') {
+      if (this.playerHp >= this.playerStats.maxHp) {
+        eventBus.emit('ui:notification', { message: 'HP JÁ ESTÁ NO MÁXIMO', tone: 'info' });
+        return;
+      }
+      const res = gameSession.consumeItem(itemId);
+      if (!res.success) {
+        eventBus.emit('ui:notification', { message: 'SEM CRISTAIS DE CURA NO INVENTÁRIO!', tone: 'warning' });
+        return;
+      }
+      const healAmount = Math.ceil(this.playerStats.maxHp * 0.55);
+      this.playerHp = Math.min(this.playerStats.maxHp, this.playerHp + healAmount);
+      this.cameras.main.flash(220, 34, 197, 94);
+      this.spawnFloatingText(this.playerBody.x, this.playerBody.y - 34, `+${healAmount} HP`, '#4ade80');
+      eventBus.emit('ui:notification', { message: `CRISTAL DE CURA USADO (+${healAmount} HP)`, tone: 'info' });
+      this.syncHudImmediate();
+      return;
+    }
+
+    if (itemId === 'item-antidote-crystal') {
+      const res = gameSession.consumeItem(itemId);
+      if (!res.success) {
+        eventBus.emit('ui:notification', { message: 'SEM CRISTAIS ANTÍDOTO NO INVENTÁRIO!', tone: 'warning' });
+        return;
+      }
+      const healAmount = Math.ceil(this.playerStats.maxHp * 0.15);
+      this.playerHp = Math.min(this.playerStats.maxHp, this.playerHp + healAmount);
+      this.playerPoise = this.playerStats.maxPoise;
+      if (this.playerState === 'guard_break') {
+        this.playerState = 'idle';
+        this.playerStateTimerMs = 0;
+      }
+      this.cameras.main.flash(200, 192, 132, 252);
+      this.spawnFloatingText(this.playerBody.x, this.playerBody.y - 34, `PURIFICADO +${healAmount} HP`, '#e9d5ff');
+      eventBus.emit('ui:notification', { message: 'CRISTAL ANTÍDOTO: STATUS PURIFICADO!', tone: 'info' });
+      this.syncHudImmediate();
+      return;
+    }
+
+    if (itemId === 'item-teleport-crystal') {
+      const res = gameSession.consumeItem(itemId);
+      if (!res.success) {
+        eventBus.emit('ui:notification', { message: 'SEM CRISTAIS DE TELEPORTE NO INVENTÁRIO!', tone: 'warning' });
+        return;
+      }
+      this.playerBody.setPosition(TOWN_SPAWN_X, TOWN_SPAWN_Y);
+      this.playerBody.setVelocity(0, 0);
+      this.cameras.main.flash(320, 56, 189, 248);
+      this.updateZonePresence(true);
+      eventBus.emit('ui:notification', {
+        message: 'CRISTAL DE TELEPORTE ATIVADO — RETORNO À PRAÇA DA FONTE DE VALBANNA!',
+        tone: 'loot',
+      });
+      this.syncHudImmediate();
+    }
+  }
+
   private handlePlayerDeath(): void {
     this.playerState = 'dead';
     this.playerBody.setVelocity(0, 0);
     this.isBlocking = false;
     this.activeAttack = null;
 
-    const colLost = Math.floor(this.playerCol * 0.35);
-    this.playerCol = Math.max(0, this.playerCol - colLost);
+    const deathOutcome = gameSession.handlePlayerDeath();
+    this.playerCol = gameSession.getActiveSave().col;
     this.updateMetaBar();
 
-    if (this.deathDescEl) {
-      this.deathDescEl.textContent =
-        `Pelo protocolo Lethal Standard, você perdeu ${colLost} Col (35%) e retornará à Praça da Fonte em Valbanna. ` +
-        `Os inimigos das catacumbas serão restaurados, mas atalhos destravados e segredos permanecem.`;
+    const reviveBtn = this.deathOverlayEl?.querySelector<HTMLButtonElement>('[data-action="revive-valbanna"]');
+    if (deathOutcome.isHardcorePermadeath) {
+      if (this.deathDescEl) {
+        this.deathDescEl.textContent =
+          'MODO AINCRAD HARDCORE — PERMADEATH ATIVADO! Seu avatar foi estilhaçado permanentemente e este slot de save foi travado. Retorne ao título para criar um novo personagem ou trocar de slot.';
+      }
+      if (reviveBtn) {
+        reviveBtn.textContent = 'VOLTAR AO TÍTULO (SLOT PERDIDO)';
+      }
+    } else {
+      if (this.deathDescEl) {
+        this.deathDescEl.textContent =
+          `Pelo protocolo Lethal Standard, você perdeu ${deathOutcome.lostCol} Col (35%) e retornará à Praça da Fonte em Valbanna. ` +
+          `Os inimigos das catacumbas serão restaurados, mas atalhos destravados e segredos permanecem.`;
+      }
+      if (reviveBtn) {
+        reviveBtn.textContent = 'RETORNAR A VALBANNA (LETHAL STANDARD)';
+      }
     }
     this.deathOverlayEl?.classList.add('visible');
     this.syncHudImmediate();
@@ -3102,6 +3236,17 @@ export class DungeonScene extends Phaser.Scene {
       lines: entry.lines,
       footer: entry.footer,
     };
+    if (entryId === 'npc-blacksmith') {
+      content.actionButton = {
+        label: 'ABRIR FORJA DE GARRICK',
+        onClick: () => rpgMenuOverlay.open('forge'),
+      };
+    } else if (entryId === 'npc-crystal-merchant') {
+      content.actionButton = {
+        label: 'ABRIR LOJA DE SERA',
+        onClick: () => rpgMenuOverlay.open('shop'),
+      };
+    }
     this.dialogOverlay?.open(content);
   }
 
@@ -3109,6 +3254,7 @@ export class DungeonScene extends Phaser.Scene {
     const isNew = !lp.discovered;
     lp.discovered = true;
     this.discoveredLoreIds.add(lp.trigger.id);
+    gameSession.discoverLore(lp.trigger.id);
     lp.glowGfx.clear();
     this.updateMetaBar();
 
@@ -3181,8 +3327,12 @@ export class DungeonScene extends Phaser.Scene {
       chest.visual.setAlpha(0.55);
     }
 
-    this.playerCol += chest.colReward;
-    playerBuildStore.addPoints(chest.skillPointsReward);
+    gameSession.grantReward({
+      col: chest.colReward,
+      skillPoints: chest.skillPointsReward,
+      items: [{ itemId: 'mat-cobalt-shard', qty: 1 }],
+    });
+    this.playerCol = gameSession.getActiveSave().col;
     this.updateMetaBar();
 
     this.spawnFloatingText(
